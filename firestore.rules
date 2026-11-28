@@ -95,6 +95,12 @@ service cloud.firestore {
         allow read, write: if isMember() && request.auth.uid == uid;
       }
 
+      // Đã đọc thông báo: cả nhóm xem được (để nhóm trưởng biết ai đã đọc), mỗi người chỉ ghi của mình
+      match /reads/{uid} {
+        allow read: if isMember();
+        allow write: if isMember() && request.auth.uid == uid;
+      }
+
       // Vị trí: cả nhóm xem được, mỗi người chỉ ghi vị trí của mình
       match /locations/{uid} {
         allow read: if isMember();

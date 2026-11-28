@@ -59,3 +59,34 @@
 
 .private { flex: none; padding: 1px 8px; border-radius: $radius-pill; background: $primary-soft; color: var(--c-primary-ink); font-size: 10px; font-weight: 800; }
 .to { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--c-primary-ink); }
+
+/* Nhóm trưởng: ai đã đọc */
+.receipts { margin: -4px 0 0; padding: 0 12px; border: 1px solid $line; border-top: 0; border-radius: 0 0 $radius-md $radius-md; background: $surface; }
+.receiptsHead {
+  @include reset-button;
+  @include focus-ring;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 8px;
+  font-size: 12px;
+  color: $muted;
+  text-align: left;
+  svg { color: $success; flex: none; }
+  b { color: $ink; }
+}
+.receiptsMore { margin-left: auto; font-weight: 700; color: $primary; }
+.receiptsBody { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; }
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+}
+.peopleUnread li { color: $muted; }
+.readAt { margin-left: auto; font-size: 11px; color: $muted; }
+.unreadLabel { margin-top: 4px; font-size: 11px; font-weight: 700; color: $danger; text-transform: uppercase; letter-spacing: 0.04em; }

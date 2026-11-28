@@ -9,4 +9,6 @@ export const PATHS = {
   draft: (uid: string) => `trips/${TRIP_ID}/drafts/${uid}`,
   locations: () => `trips/${TRIP_ID}/locations`,
   location: (uid: string) => `trips/${TRIP_ID}/locations/${uid}`,
+  reads: () => `trips/${TRIP_ID}/reads`,
+  read: (uid: string) => `trips/${TRIP_ID}/reads/${uid}`,
 };

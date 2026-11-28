@@ -5,8 +5,9 @@ import { ROUTES } from '@/core/config/routes.config';
 import { deleteAnnouncement } from '@/core/store/trip.actions';
 import { formatWhen } from '@/core/utils/time.utils';
 import { memberName, useIsLeader, useMembers } from '@/modules/member';
-import { AppHeader, Button, ConfirmDialog, Icon, SegmentedControl, cx } from '@/modules/ui-core';
+import { AppHeader, Avatar, AvatarStack, Button, ConfirmDialog, Icon, SegmentedControl, cx } from '@/modules/ui-core';
 import { AnnouncementComposer } from '../../functions/AnnouncementComposer/AnnouncementComposer';
+import { useReadReceipts } from '../../hooks/useReadReceipts.hook';
 import { useAnnouncements, type AnnouncementItem } from '../../hooks/useAnnouncements.hook';
 import styles from './NotificationsScreen.module.scss';
 
@@ -16,7 +17,20 @@ type Filter = 'all' | 'unread';
 export function NotificationsScreen() {
   const { items, unreadCount, markRead, markAllRead } = useAnnouncements();
   const isLeader = useIsLeader();
-  const { byId } = useMembers();
+  const { byId, members } = useMembers();
+  const { reads } = useReadReceipts();
+  const [receiptsOf, setReceiptsOf] = useState<string | null>(null);
+
+  /** Nhóm trưởng: ai đã đọc / chưa đọc một thông báo (trừ người gửi) */
+  const receipts = (a: AnnouncementItem) => {
+    const audience = (a.recipients?.length ? a.recipients : members.map((m) => m.id)).filter((id) => id !== a.createdBy);
+    const people = audience.map((id) => ({ id, member: byId[id], at: reads[id]?.[a.id] }));
+    return {
+      total: people.length,
+      read: people.filter((p) => p.at).sort((x, y) => (x.at ?? '').localeCompare(y.at ?? '')),
+      unread: people.filter((p) => !p.at),
+    };
+  };
   const [filter, setFilter] = useState<Filter>('all');
   const [removing, setRemoving] = useState<AnnouncementItem | null>(null);
   const shown = filter === 'unread' ? items.filter((i) => !i.read) : items;
@@ -83,6 +97,53 @@ export function NotificationsScreen() {
                     <Button variant="ghost" size="sm" icon="trash" aria-label={`Xoá thông báo ${a.title}`} onClick={() => setRemoving(a)} className={styles.remove} />
                   )}
                 </article>
+                {isLeader &&
+                  (() => {
+                    const r = receipts(a);
+                    if (r.total === 0) return null;
+                    const open = receiptsOf === a.id;
+                    const person = (p: (typeof r.read)[number]) => ({ id: p.id, name: p.member?.name ?? 'Ai đó', color: p.member?.color ?? '#A3AEC7', avatar: p.member?.avatar });
+                    return (
+                      <div className={cx(styles.receipts, open && styles.receiptsOpen)}>
+                        <button type="button" className={styles.receiptsHead} aria-expanded={open} onClick={() => setReceiptsOf(open ? null : a.id)}>
+                          <Icon name="check-circle" size={14} />
+                          <span>
+                            Đã đọc <b>{r.read.length}/{r.total}</b>
+                          </span>
+                          {r.read.length > 0 && <AvatarStack people={r.read.map(person)} max={5} size={20} />}
+                          <span className={styles.receiptsMore}>{open ? 'Thu gọn' : 'Xem ai'}</span>
+                        </button>
+                        {open && (
+                          <div className={styles.receiptsBody}>
+                            {r.read.length > 0 && (
+                              <ul className={styles.people}>
+                                {r.read.map((p) => (
+                                  <li key={p.id}>
+                                    <Avatar name={p.member?.name ?? 'Ai đó'} color={p.member?.color ?? '#A3AEC7'} src={p.member?.avatar} size={24} />
+                                    <span>{p.member?.name ?? 'Ai đó'}</span>
+                                    <span className={styles.readAt}>{formatWhen(p.at as string)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {r.unread.length > 0 && (
+                              <>
+                                <span className={styles.unreadLabel}>Chưa đọc ({r.unread.length})</span>
+                                <ul className={cx(styles.people, styles.peopleUnread)}>
+                                  {r.unread.map((p) => (
+                                    <li key={p.id}>
+                                      <Avatar name={p.member?.name ?? 'Ai đó'} color={p.member?.color ?? '#A3AEC7'} src={p.member?.avatar} size={24} />
+                                      <span>{p.member?.name ?? 'Ai đó'}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
               </li>
             ))}
           </ul>

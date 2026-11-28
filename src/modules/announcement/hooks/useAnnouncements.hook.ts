@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { markReadRemote } from '@/core/api/reads.api';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import type { Announcement } from '../announcement.type';
+import { useReadReceipts } from './useReadReceipts.hook';
 
 /** Đã đọc / chưa đọc lưu trên máy từng người (theo tài khoản), không gửi lên server */
 const key = (uid: string) => `dalat.readAnnouncements.${uid}`;
@@ -59,7 +61,19 @@ export function useAnnouncements() {
   const state = useTripState();
   const uid = state.currentMemberId;
   const isLeader = state.leaderIds.includes(uid);
-  const readSet = useSyncExternalStore(subscribe, () => readIds(uid), () => EMPTY);
+  const localSet = useSyncExternalStore(subscribe, () => readIds(uid), () => EMPTY);
+  const { reads, loaded } = useReadReceipts();
+  const serverMine = reads[uid];
+  // Đã đọc = trên máy này hoặc đã ghi trên server (đọc ở máy khác cũng tính)
+  const readSet = useMemo(() => new Set([...localSet, ...Object.keys(serverMine ?? {})]), [localSet, serverMine]);
+
+  // Đồng bộ những thông báo đã đọc trên máy mà server chưa có (kể cả đọc từ trước khi có tính năng này)
+  useEffect(() => {
+    if (!uid || !loaded) return;
+    const ids = (state.announcements ?? []).map((a) => a.id);
+    const missing = ids.filter((id) => localSet.has(id) && !serverMine?.[id]);
+    if (missing.length) markReadRemote(uid, missing).catch(() => undefined);
+  }, [uid, loaded, localSet, serverMine, state.announcements]);
 
   const items: AnnouncementItem[] = useMemo(
     () =>
@@ -80,16 +94,20 @@ export function useAnnouncements() {
   const markRead = useCallback(
     (id: string) => {
       const cur = readIds(uid);
-      if (cur.has(id)) return;
-      writeIds(uid, new Set([...cur, id]));
+      if (!cur.has(id)) writeIds(uid, new Set([...cur, id]));
+      // Gửi lên server để nhóm trưởng biết; lỗi (chưa deploy rules, mất mạng) thì vẫn giữ trên máy
+      if (!serverMine?.[id]) markReadRemote(uid, [id]).catch(() => undefined);
     },
-    [uid],
+    [uid, serverMine],
   );
 
   const markAllRead = useCallback(() => {
     // Chỉ giữ id còn tồn tại để danh sách không phình mãi
-    writeIds(uid, new Set((state.announcements ?? []).map((a) => a.id)));
-  }, [uid, state.announcements]);
+    const ids = (state.announcements ?? []).map((a) => a.id);
+    writeIds(uid, new Set(ids));
+    const missing = ids.filter((id) => !serverMine?.[id]);
+    if (missing.length) markReadRemote(uid, missing).catch(() => undefined);
+  }, [uid, state.announcements, serverMine]);
 
   return {
     items,
