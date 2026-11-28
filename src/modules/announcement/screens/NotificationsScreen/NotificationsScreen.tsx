@@ -63,9 +63,15 @@ export function NotificationsScreen() {
                     <span className={styles.itemHead}>
                       {!a.read && <span className={styles.dot} aria-hidden />}
                       {a.important && <span className={styles.pin}>Quan trọng</span>}
+                      {a.recipients && a.recipients.length > 0 && <span className={styles.private}>{a.toMe ? 'Gửi riêng bạn' : 'Gửi riêng'}</span>}
                       <span className={styles.itemTitle}>{a.title}</span>
                     </span>
                     {a.body && <span className={styles.itemText}>{a.body}</span>}
+                    {isLeader && a.recipients && a.recipients.length > 0 && (
+                      <span className={styles.to}>
+                        <Icon name="users" size={12} /> Gửi cho: {a.recipients.map((id) => memberName(byId, id)).join(', ')}
+                      </span>
+                    )}
                     <span className={styles.itemMeta}>
                       {memberName(byId, a.createdBy, 'Nhóm trưởng')} · {formatWhen(a.createdAt)}
                       <span className={a.read ? styles.readTag : styles.unreadTag}>

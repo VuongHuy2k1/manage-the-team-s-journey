@@ -17,8 +17,12 @@ export function CompletedScreen() {
 
   return (
     <>
-      <AppHeader title="Đã hoàn thành" eyebrow={`${data.count} mục · tính mỗi người`} aside={<AccountMenu />}>
-        <EstimateVsActual estimate={data.estimate} actual={data.actual} remaining={data.remaining} />
+      <AppHeader
+        title="Đã hoàn thành"
+        eyebrow={`${data.count} mục · ${data.mode === 'explore' ? 'gồm điểm khám phá' : 'lịch chính'} · tính mỗi người`}
+        aside={<AccountMenu />}
+      >
+        <EstimateVsActual estimate={data.estimate} actual={data.actual} remaining={data.remaining} count={data.groupCount} checkinCount={data.checkinCount} onShowCheckin={data.mode === 'relax' ? () => data.setMode('explore') : undefined} scope={data.mode === 'explore' ? 'gồm khám phá' : 'lịch chính'} />
       </AppHeader>
       <main className={styles.main}>
         <div className={styles.chips}>

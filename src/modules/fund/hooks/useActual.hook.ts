@@ -6,7 +6,7 @@ import type { Completion } from '@/modules/completion/completion.type';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 import type { Member } from '@/modules/member/member.type';
 import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
-import { blocksOfDay, estimateGroup } from '@/modules/schedule/utils/schedule.utils';
+import { blocksOfDay, estimateGroup, mainBlocks } from '@/modules/schedule/utils/schedule.utils';
 import type { ExtraExpense } from '../fund.type';
 
 export type PayKind = 'fund' | 'advance' | 'self';
@@ -50,7 +50,7 @@ export function useActual() {
     const plannedById = Object.fromEntries((fund.planned ?? []).map((p) => [p.id, p]));
 
     const days: ActualDay[] = DAYS.map((day) => {
-      const rows = blocksOfDay(schedule, day)
+      const rows = mainBlocks(blocksOfDay(schedule, day))
         .filter((b) => completions[b.id])
         .map((block) => ({ block, completion: completions[block.id], estimate: estimateGroup(block, n) }));
       return {

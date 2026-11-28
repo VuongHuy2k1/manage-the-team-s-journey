@@ -16,7 +16,7 @@
   gap: 6px;
 }
 
-.onBrand .tab { border: 1px solid rgba(255, 255, 255, 0.35); color: $on-primary; }
+.onBrand .tab { border: 1px solid $header-line; color: $on-header; }
 .onBrand .on { background: $surface; border-color: $surface; color: $primary; }
 .onLight .tab { border: 1px solid $line; background: $surface; color: $ink; }
 .onLight .on { background: $primary; border-color: $primary; color: $on-primary; }

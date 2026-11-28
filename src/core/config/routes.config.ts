@@ -15,6 +15,7 @@ export const ROUTES = {
   location: '/location',
   reset: '/reset',
   notifications: '/notifications',
+  guide: '/guide',
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

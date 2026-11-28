@@ -51,19 +51,30 @@ function subscribe(listener: () => void) {
 export interface AnnouncementItem extends Announcement {
   read: boolean;
   mine: boolean;
+  /** Tin gửi riêng có mình trong danh sách nhận */
+  toMe: boolean;
 }
 
 export function useAnnouncements() {
   const state = useTripState();
   const uid = state.currentMemberId;
+  const isLeader = state.leaderIds.includes(uid);
   const readSet = useSyncExternalStore(subscribe, () => readIds(uid), () => EMPTY);
 
   const items: AnnouncementItem[] = useMemo(
     () =>
       [...(state.announcements ?? [])]
+        // Gửi riêng: chỉ người nhận (và nhóm trưởng, người gửi) thấy
+        .filter((a) => !a.recipients || a.recipients.length === 0 || isLeader || a.createdBy === uid || a.recipients.includes(uid))
         .sort((a, b) => Number(Boolean(b.important)) - Number(Boolean(a.important)) || b.createdAt.localeCompare(a.createdAt))
-        .map((a) => ({ ...a, mine: a.createdBy === uid, read: a.createdBy === uid || readSet.has(a.id) })),
-    [state.announcements, readSet, uid],
+        .map((a) => ({
+          ...a,
+          mine: a.createdBy === uid,
+          // Nhóm trưởng không phải người nhận của tin riêng thì coi như đã đọc (không làm chuông rung)
+          read: a.createdBy === uid || readSet.has(a.id) || Boolean(a.recipients?.length && !a.recipients.includes(uid)),
+          toMe: Boolean(a.recipients?.includes(uid)),
+        })),
+    [state.announcements, readSet, uid, isLeader],
   );
 
   const markRead = useCallback(

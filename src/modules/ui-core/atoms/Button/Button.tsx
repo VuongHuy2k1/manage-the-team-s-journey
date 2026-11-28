@@ -44,7 +44,7 @@ export function Button({
   /** Đang gửi ở chỗ khác thì các nút còn lại tạm khoá để tránh bấm liên tục */
   const blocked = uiLocked && !busy;
   const classes = cx(styles.button, styles[variant], styles[size], block && styles.block, !children && styles.iconOnly, busy && styles.busy, className);
-  const iconSize = size === 'sm' ? 16 : 18;
+  const iconSize = size === 'sm' ? 15 : size === 'md' ? 17 : 18;
   const label = busy && loadingText ? loadingText : children;
   const content = (
     <>

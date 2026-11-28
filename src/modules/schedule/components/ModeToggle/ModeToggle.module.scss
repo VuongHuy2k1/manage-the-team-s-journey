@@ -1,35 +1,36 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-$w: 108px;
-$h: 32px;
-$knob: 26px;
+$h: 36px;
+$knob: 30px;
 
+/* Điện thoại: viên thuốc nhỏ chỉ có núm; màn rộng: thêm chữ */
 .toggle {
   @include reset-button;
   @include focus-ring;
   position: relative;
   flex: none;
-  width: $w;
+  width: 64px;
   height: $h;
   border-radius: $radius-pill;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-  transition: background 0.3s ease;
+  background: $header-overlay;
+  box-shadow: inset 0 0 0 1px $header-line;
+  transition: background 0.3s ease, width 0.2s ease;
 }
 .on { background: linear-gradient(135deg, #7cc8f4, #3a8fd0); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
 
 .label {
   position: absolute;
   inset: 0;
-  display: flex;
+  display: none;
   align-items: center;
-  padding-left: calc(#{$knob} + 9px);
-  font-size: 12px;
+  padding-left: calc(#{$knob} + 12px);
+  font-size: 13px;
   font-weight: 700;
-  color: $on-primary;
+  color: $on-header;
   white-space: nowrap;
-  .on & { padding-left: 11px; }
+  .on & { color: #fff; }
+  .on & { padding-left: 14px; }
 }
 
 .knob {
@@ -45,6 +46,12 @@ $knob: 26px;
   background: #fff;
   color: $primary;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
-  .on & { transform: translateX(#{$w - $knob - 6px}); }
+  transition: left 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
+  .on & { left: calc(100% - #{$knob} - 3px); }
+}
+
+/* Header đủ rộng (web) thì hiện chữ; hẹp (điện thoại) chỉ còn núm */
+@container app-header (min-width: 600px) {
+  .toggle { width: 120px; }
+  .label { display: flex; }
 }

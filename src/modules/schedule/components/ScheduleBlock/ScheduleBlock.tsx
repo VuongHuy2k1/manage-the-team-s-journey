@@ -12,7 +12,7 @@ export function ScheduleBlock({ block, memberCount, leading, trailing, badge, ol
       <span className={styles.meta}>
         {block.time && <span className={styles.time}>{timeRangeText(block)}</span>}
         {oldTime && <span className={styles.oldTime}>{oldTime}</span>}
-        {sub ? <span className={styles.subTag}>Nhóm check-in</span> : <Chip tone={block.category}>{CATEGORY_LABEL[block.category]}</Chip>}
+        {sub ? <span className={styles.subTag}>Nhóm khám phá</span> : <Chip tone={block.category}>{CATEGORY_LABEL[block.category]}</Chip>}
         <span className={cx(styles.cost, noPrice && styles.noPrice)}>{cost}</span>
       </span>
       <span className={styles.title}>{fillText(block.title, memberCount)}</span>

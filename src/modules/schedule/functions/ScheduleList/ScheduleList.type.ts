@@ -6,4 +6,6 @@ export interface ScheduleListProps {
   memberCount: number;
   /** Mốc đang chờ nhóm trưởng xác nhận */
   pendingIds: Set<string>;
+  /** false: thu gọn các mốc khám phá (chế độ Thư giãn) */
+  showExplore?: boolean;
 }

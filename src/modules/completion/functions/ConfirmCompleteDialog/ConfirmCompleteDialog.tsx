@@ -1,5 +1,5 @@
 'use client';
-import { fillText } from '@/modules/schedule/utils/schedule.utils';
+import { fillText, rangeText } from '@/modules/schedule/utils/schedule.utils';
 
 import { memberName, RoleTag } from '@/modules/member';
 import { indexMembers } from '@/modules/member/utils/role.utils';
@@ -39,7 +39,7 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
       onClose={onClose}
       icon="check"
       iconTone="success"
-      title="Xác nhận hoàn thành?"
+      title={c.explore ? 'Nhóm khám phá đã đi xong?' : 'Xác nhận hoàn thành?'}
       subtitle={
         <>
           {block.time && <span className={styles.mono}>{block.time} · </span>}
@@ -51,7 +51,7 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
           <>
             <Button size="lg" onClick={onClose}>Để sau</Button>
             <Button size="lg" variant="success" onClick={handleConfirm} loadingText="Đang lưu…">
-              {c.fromFund ? 'Xác nhận & trừ quỹ' : 'Xác nhận hoàn thành'}
+              {c.explore ? 'Lưu chi phí tham khảo' : c.fromFund ? 'Xác nhận & trừ quỹ' : 'Xác nhận hoàn thành'}
             </Button>
           </>
         ) : (
@@ -64,6 +64,100 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
         )
       }
     >
+      {c.explore ? (
+        <>
+          <p className={styles.explore}>
+            <b>Mốc riêng của nhóm khám phá.</b> Ai đi thì tự trả; số tiền chỉ để tham khảo, <b>không trừ quỹ</b> và không tính vào chi phí chung.
+          </p>
+          <div className={styles.estimate}>
+            <StatRow label="Dự trù mỗi người đi" value={c.exploreRange ? `${rangeText(c.exploreRange)}` : 'Chưa có giá'} />
+          </div>
+          {c.isLeader ? (
+            <>
+              <FormField
+                label="Chi phí thực tế"
+                htmlFor="explore-amount"
+                hint={
+                  c.exploreUnit === 'group'
+                    ? <>Chia {c.exploreHeadcount} người = <MoneyText value={c.explorePerPerson} /> / người</>
+                    : <>{c.exploreHeadcount} người = tổng <MoneyText value={c.exploreTotal} /></>
+                }
+              >
+                <AmountInput id="explore-amount" value={c.exploreAmount} unit={c.exploreUnit} onValueChange={c.setExploreAmount} onUnitChange={c.setExploreUnit} groupLabel="Tổng" large />
+              </FormField>
+
+              <FormField label="Ai trả?" hint="Mốc khám phá không trừ quỹ chung.">
+                <SegmentedControl
+                  options={[{ value: 'advance', label: 'Người đại diện trả' }, { value: 'self', label: 'Ai nấy trả' }]}
+                  value={c.explorePayMode}
+                  onChange={(v) => c.setExplorePayMode(v as 'advance' | 'self')}
+                  ariaLabel="Cách trả khoản khám phá"
+                  variant="track"
+                />
+              </FormField>
+
+              {c.explorePayMode === 'advance' && (
+              <FormField label="Ai trả trước?">
+                <div className={styles.people}>
+                  {c.members.map((m) => (
+                    <button key={m.id} type="button" className={styles.person} aria-pressed={c.explorePaidBy === m.id} onClick={() => c.setExplorePaidBy(m.id)}>
+                      <span className={styles.avatarWrap}>
+                        <Avatar name={m.name} color={m.color} src={m.avatar} size={36} selected={c.explorePaidBy === m.id} />
+                        {c.hasQr(m.id) && <span className={styles.qrDot}>QR</span>}
+                      </span>
+                      <span>{m.name.split(' ').pop()}</span>
+                    </button>
+                  ))}
+                </div>
+              </FormField>
+              )}
+
+              <FormField label={`Ai có đi? (${c.exploreHeadcount} người)`} hint="Chỉ những người được chọn mới thấy khoản này trong phần Thực chi của họ.">
+                <div className={styles.people}>
+                  {c.members.map((m) => {
+                    const on = c.exploreMembers.includes(m.id);
+                    return (
+                      <button key={m.id} type="button" className={cx(styles.person, !on && styles.off)} aria-pressed={on} onClick={() => c.toggleExploreMember(m.id)}>
+                        <Avatar name={m.name} color={m.color} src={m.avatar} size={36} selected={on} />
+                        <span>{m.name.split(' ').pop()}{c.explorePayMode === 'advance' && m.id === c.explorePaidBy ? ' · trả' : ''}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </FormField>
+
+              {c.explorePayMode === 'advance' && c.explorePerPerson > 0 && c.exploreHeadcount > 1 && (
+                <div className={styles.estimate}>
+                  <StatRow label={`${c.exploreHeadcount - 1} người chuyển lại cho ${memberName(byId, c.explorePaidBy)}`} value={<><MoneyText value={c.explorePerPerson} /> / người</>} />
+                  <StatRow label="Tổng nhận lại" value={<MoneyText value={c.exploreOwedTotal} />} strong />
+                </div>
+              )}
+
+              {c.explorePayMode === 'advance' && (
+              <div className={cx(styles.qrRow, c.payerQr && styles.qrSaved)}>
+                {c.payerQr ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.payerQr} alt={`QR của ${memberName(byId, c.explorePaidBy)}`} className={styles.qrThumb} />
+                ) : (
+                  <span className={styles.qrEmpty}>Chưa có QR</span>
+                )}
+                <span className={styles.qrText}>
+                  <b>{c.payerQr ? `✓ Đã lưu QR của ${memberName(byId, c.explorePaidBy)}` : `Thêm QR nhận tiền của ${memberName(byId, c.explorePaidBy)}`}</b>
+                  <span>{c.payerQr ? 'Tự dùng lại mỗi khi chọn người này trả' : 'Lưu một lần, lần sau chọn người trả là có QR'}</span>
+                </span>
+                <label className={styles.qrUpload}>
+                  {c.payerQr ? 'Đổi' : 'Tải lên'}
+                  <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void c.uploadPayerQr(f); e.target.value = ''; }} />
+                </label>
+              </div>
+              )}
+            </>
+          ) : (
+            <p className={styles.note}>Nhóm trưởng sẽ ghi lại chi phí tham khảo khi xác nhận.</p>
+          )}
+        </>
+      ) : (
+      <>
       <div className={styles.estimate}>
         <StatRow label="Dự tính / người" value={c.estPerPerson === null ? 'Chưa có giá' : <MoneyText value={c.estPerPerson} />} />
         <StatRow label={`Cả nhóm ${c.memberCount} người`} value={c.estGroup === null ? '—' : <MoneyText value={c.estGroup} />} />
@@ -115,6 +209,8 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
         </>
       ) : (
         <p className={styles.note}>Nhóm trưởng sẽ nhập số tiền thực tế và trừ quỹ khi xác nhận.</p>
+      )}
+      </>
       )}
     </ConfirmDialog>
   );

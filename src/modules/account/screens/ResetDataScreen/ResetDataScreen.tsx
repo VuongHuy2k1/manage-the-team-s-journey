@@ -39,7 +39,7 @@ export function ResetDataScreen() {
         <div className={styles.options}>
           <ResetOption
             id="reset-schedule"
-            title="Nạp lịch mới: Nhóm nghỉ & Nhóm check-in"
+            title="Nạp lịch mới: Nhóm nghỉ & Nhóm khám phá"
             description="Thay lịch hiện tại bằng lịch 3N2Đ có lịch phụ cho chế độ Khám phá. Bỏ các đánh dấu hoàn thành cũ; vẫn xem lại được lịch cũ trong Lịch sử."
             count={r.counts.schedule}
             checked={Boolean(r.options.schedule)}

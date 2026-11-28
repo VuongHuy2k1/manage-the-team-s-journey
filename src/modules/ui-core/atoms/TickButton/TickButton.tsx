@@ -14,7 +14,8 @@ export function TickButton({ checked = false, pending = false, label, onClick, d
       disabled={disabled}
     >
       <span className={cx(styles.circle, checked && styles.checked, pending && styles.pending)}>
-        {(checked || pending) && <Icon name="check" size={14} strokeWidth={3} />}
+        {/* Luôn vẽ dấu tick (trong suốt) để rê chuột hiện gợi ý */}
+        <Icon name="check" size={13} strokeWidth={3} />
       </span>
     </button>
   );

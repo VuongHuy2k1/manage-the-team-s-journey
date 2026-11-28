@@ -1,6 +1,6 @@
 @use 'tokens' as *;
 
-.card { background: $surface; color: $ink; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.card { background: $surface; color: $ink; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(60, 40, 20, 0.08); }
 .top { display: flex; align-items: center; gap: 12px; }
 .icon { position: relative; width: 44px; height: 44px; border-radius: 14px; background: $line-soft; color: $muted; display: flex; align-items: center; justify-content: center; flex: none; }
 .on .icon { background: var(--c-place-bg); color: $success; }

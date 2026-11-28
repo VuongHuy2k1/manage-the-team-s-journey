@@ -15,7 +15,7 @@ import {
 } from '@/core/store/trip.actions';
 import { useIsLeader } from '@/modules/member/hooks/useIsLeader.hook';
 import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
-import { blocksOfDay, estimateGroup, estimatePerPerson } from '@/modules/schedule/utils/schedule.utils';
+import { blocksOfDay, estimateGroup, estimatePerPerson, mainBlocks } from '@/modules/schedule/utils/schedule.utils';
 import { buildTripSummary } from '../utils/fund.utils';
 
 export interface EstimateDay {
@@ -37,7 +37,7 @@ export function useEstimate() {
   const days = useMemo<EstimateDay[]>(
     () =>
       DAYS.map((day) => {
-        const blocks = blocksOfDay(schedule, day);
+        const blocks = mainBlocks(blocksOfDay(schedule, day));
         return {
           day,
           blocks,

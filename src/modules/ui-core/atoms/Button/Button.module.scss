@@ -1,23 +1,25 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+/* Nút: gọn, bo mềm, chuyển động nhẹ khi rê / nhấn */
 .button {
   @include focus-ring;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: $space-2;
-  border-radius: $radius-sm;
+  gap: 6px;
+  border-radius: 12px;
   border: 1px solid transparent;
   font-weight: 600;
+  letter-spacing: 0.005em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s, transform 0.1s;
+  transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.15s ease;
 
-  &:active:not(:disabled) {
-    transform: scale(0.98);
-  }
+  svg { flex: none; }
+
+  &:not(:disabled):active { transform: scale(0.97); }
 
   &:disabled {
     opacity: 0.5;
@@ -25,25 +27,26 @@
   }
 }
 
-.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
-.md { min-height: $touch; padding: 0 16px; font-size: 14px; }
-.lg { min-height: 50px; padding: 0 18px; font-size: 15px; }
+.sm { min-height: 32px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+.md { min-height: 40px; padding: 0 14px; font-size: 13px; }
+.lg { min-height: 46px; padding: 0 18px; font-size: 14px; border-radius: 14px; }
 .block { width: 100%; }
 .iconOnly { padding: 0; aspect-ratio: 1; }
 
-.primary { background: $primary; color: $on-primary; border-color: $primary; }
-.secondary { background: $surface; color: $primary; border-color: $primary; }
-.accent { background: $yellow; color: $ink; border-color: #f2b705; }
-.success { background: $success; color: $on-primary; border-color: $success; }
-.danger { background: $surface; color: $danger; border-color: #f4b7b2; }
+.primary { background: $primary; color: $on-primary; border-color: $primary; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12); }
+.secondary { background: $surface; color: $primary; border-color: color-mix(in srgb, var(--c-primary) 35%, transparent); }
+/* Nút vàng (Đề xuất đổi lịch…): cố định một màu, không đổi theo chế độ */
+.accent { background: #ffc93c; color: #1f2533; border-color: #f2b705; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1); }
+.success { background: $success; color: #fff; border-color: $success; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12); }
+.danger { background: $surface; color: $danger; border-color: color-mix(in srgb, var(--c-danger) 30%, transparent); }
 .ghost { background: transparent; color: $primary; }
 
 /* Rê chuột (chỉ máy có chuột) */
 @media (hover: hover) {
-  .primary:hover:not(:disabled) { background: $primary-strong; border-color: $primary-strong; box-shadow: 0 6px 16px rgba(37, 56, 154, 0.28); }
+  .primary:hover:not(:disabled) { background: $primary-strong; border-color: $primary-strong; box-shadow: 0 4px 12px rgba(16, 24, 40, 0.18); }
   .secondary:hover:not(:disabled) { background: $primary-soft; }
-  .accent:hover:not(:disabled) { background: $yellow-strong; box-shadow: 0 6px 16px rgba(245, 184, 0, 0.35); }
-  .success:hover:not(:disabled) { filter: brightness(0.94); box-shadow: 0 6px 16px rgba(18, 161, 80, 0.25); }
+  .accent:hover:not(:disabled) { background: #f5b800; box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3); }
+  .success:hover:not(:disabled) { filter: brightness(0.95); box-shadow: 0 4px 12px rgba(18, 161, 80, 0.22); }
   .danger:hover:not(:disabled) { background: $danger-soft; border-color: $danger; }
   .ghost:hover:not(:disabled) { background: $line-soft; }
 }
@@ -56,8 +59,3 @@
 }
 
 a.button[aria-disabled='true'] { opacity: 0.5; pointer-events: none; }
-
-/* Nhấn: lún nhẹ */
-.button { transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
-.button:not(:disabled):active { transform: scale(0.97); }
-

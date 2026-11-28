@@ -104,6 +104,8 @@ export interface Fund {
   /** Lịch sử cộng / trừ quỹ, mới nhất trước */
   ledger?: LedgerEntry[];
   momo: MomoInfo;
+  /** Mã QR nhận tiền của từng người (memberId → data URL), dùng cho các khoản khám phá riêng */
+  payerQrs?: Record<string, string>;
 }
 
 export interface TripSummary {

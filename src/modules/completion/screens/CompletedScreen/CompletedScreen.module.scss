@@ -5,3 +5,5 @@
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { font-size: 12px; background: $surface; border: 1px solid $line; border-radius: $radius-pill; padding: 6px 10px; }
 .chipWarn { font-size: 12px; background: $accent-soft; color: $accent-ink; border-radius: $radius-pill; padding: 6px 10px; }
+
+.aside { display: flex; align-items: center; gap: 8px; }

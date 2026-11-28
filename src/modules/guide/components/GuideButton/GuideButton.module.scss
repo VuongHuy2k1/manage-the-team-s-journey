@@ -1,0 +1,74 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.button {
+  @include focus-ring;
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: $radius-pill;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+  &:active { transform: scale(0.95); }
+}
+.onBrand { background: $header-overlay; color: $on-header; box-shadow: inset 0 0 0 1px $header-line; }
+.onLight { background: $primary-soft; color: var(--c-primary-ink); }
+
+.icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: $primary;
+  transform-origin: 50% 20%;
+}
+
+/* Chưa xem: nền vàng, cả nút lắc như chuông cho tới khi mở */
+.unseen {
+  background: linear-gradient(145deg, #ffd65c, #ffb020);
+  color: #5c3a00;
+  box-shadow: 0 3px 10px rgba(255, 176, 32, 0.5);
+  animation: shake 1.8s ease-in-out infinite;
+  .icon { color: #b06d00; }
+}
+/* Vừa đăng nhập: lắc vài nhịp rồi dừng */
+.nudge { animation: shake 1.6s ease-in-out 2; }
+
+@keyframes shake {
+  0%, 55%, 100% { transform: rotate(0); }
+  6% { transform: rotate(-7deg); }
+  13% { transform: rotate(6deg); }
+  20% { transform: rotate(-5deg); }
+  27% { transform: rotate(4deg); }
+  34% { transform: rotate(-2deg); }
+  41% { transform: rotate(1deg); }
+}
+
+.dot {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $danger;
+  box-shadow: 0 0 0 2px $header-bg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unseen { animation: shake 1.8s ease-in-out infinite !important; animation-duration: 1.8s !important; }
+  .nudge { animation: shake 1.6s ease-in-out 2 !important; animation-duration: 1.6s !important; }
+}
+
+

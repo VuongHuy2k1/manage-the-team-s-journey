@@ -16,3 +16,66 @@
 .list { list-style: none; margin: 0; padding: 0; > li + li { border-top: 1px solid $line-soft; } }
 .hint, .empty { margin: 0; font-size: 12px; color: $muted; }
 .empty { font-size: 13px; }
+
+/* Thanh 4 mục lớn */
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: $line-soft; border: 1px solid $line; }
+.tab {
+  @include reset-button;
+  @include focus-ring;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: $muted;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.tabOn { background: $surface; color: $primary; box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12); }
+.tabOn.tabCheckin { background: var(--c-explore); color: #fff; }
+
+/* Hoá đơn của bạn */
+.billCard { background: $surface; border: 1px solid $line; border-top: 3px solid $primary; border-radius: $radius-lg; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.billHead { display: flex; align-items: center; justify-content: space-between; }
+.linkBtn { @include reset-button; @include focus-ring; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: $primary; padding: 4px; border-radius: 6px; }
+.billStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: $line-soft; }
+  span { font-size: 11px; color: $muted; font-weight: 600; }
+  small { font-size: 11px; color: $muted; }
+}
+.pay { background: $accent-soft !important; span { color: $accent-ink; } }
+.ok { background: $success-soft !important; span { color: $success-ink; } }
+.okText { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; color: $success-ink; }
+.oweList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.oweRow {
+  @include reset-button;
+  @include focus-ring;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid $line;
+  font-size: 13px;
+  text-align: left;
+  svg { color: $primary; flex: none; }
+  span { flex: 1; min-width: 0; }
+  b { @include mono; }
+}
+.qrTag { flex: none !important; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; background: $primary; color: $on-primary; }
+
+/* Danh sách hoá đơn từng người (nhóm trưởng) */
+.memberRow { @include reset-button; @include focus-ring; width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 0; text-align: left; border-radius: $radius-sm; @media (hover: hover) { &:hover { background: $line-soft; } } }
+.memberText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; b { font-size: 14px; } span { font-size: 12px; color: $muted; } }
+.badge { flex: none; padding: 3px 8px; border-radius: $radius-pill; font-size: 11px; font-weight: 800; }
+.badgePay { background: $accent-soft; color: $warn-ink; }
+.badgeGet { background: $success-soft; color: $success-ink; }
+.badgeOk { background: $line-soft; color: $muted; }
+.chev { flex: none; color: $subtle; }

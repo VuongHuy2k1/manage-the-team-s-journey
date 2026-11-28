@@ -29,9 +29,10 @@ export function NotificationBell({ tone = 'onBrand' }: NotificationBellProps) {
       href={ROUTES.notifications}
       className={cx(styles.bell, styles[tone], unreadCount > 0 && styles.hasUnread)}
       aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
+      data-tip={unreadCount > 0 ? `Thông báo · ${unreadCount} chưa đọc` : 'Thông báo'}
     >
       <span className={styles.icon}>
-        <Icon name="bell" size={21} strokeWidth={2.3} />
+        <Icon name="bell" size={19} strokeWidth={2.3} />
       </span>
       {unreadCount > 0 && <span key={unreadCount} className={styles.badge} aria-hidden>{unreadCount > 9 ? '9+' : unreadCount}</span>}
     </Link>

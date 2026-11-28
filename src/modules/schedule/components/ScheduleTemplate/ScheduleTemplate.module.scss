@@ -20,8 +20,8 @@
   display: flex;
   justify-content: flex-end;
   padding: 0 16px;
-  margin-top: -64px;
+  margin-top: -56px;
   pointer-events: none;
 
-  > * { pointer-events: auto; box-shadow: 0 8px 20px rgba(30, 85, 216, 0.3); }
+  > * { pointer-events: auto; box-shadow: 0 4px 12px rgba(16, 24, 40, 0.16); }
 }

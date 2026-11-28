@@ -1,0 +1,44 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.trigger {
+  @include reset-button;
+  @include focus-ring;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $primary-soft;
+  color: $primary;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.head { display: flex; align-items: center; gap: 10px; > span:last-child { display: flex; flex-direction: column; b { font-size: 16px; } span { font-size: 12px; color: $muted; } } }
+.headIcon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: $primary-soft; color: $primary; }
+
+.list { list-style: none; margin: 0; padding: 0 0 6px; display: flex; flex-direction: column; gap: 8px; }
+.topic { border: 1px solid $line; border-radius: 12px; overflow: hidden; }
+.current { border-color: color-mix(in srgb, var(--c-primary) 45%, transparent); }
+.topicHead { @include reset-button; @include focus-ring; width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; text-align: left; b { flex: 1; font-size: 14px; } }
+.icon { flex: none; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: $line-soft; color: $primary; }
+.on .icon, .current .icon { background: $primary; color: $on-primary; }
+.here { flex: none; padding: 2px 8px; border-radius: $radius-pill; background: $primary-soft; color: var(--c-primary-ink); font-size: 10px; font-weight: 800; }
+.chev { flex: none; color: $subtle; transform: rotate(-90deg); transition: transform 0.2s ease; .on & { transform: rotate(90deg); } }
+
+.items {
+  margin: 0;
+  padding: 0 14px 12px 52px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  li { position: relative; font-size: 13px; line-height: 1.5; }
+  li::before { content: ''; position: absolute; left: -12px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: $primary; }
+}
+.leader { color: $ink; }
+.leaderTag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 6px; background: $yellow-soft; color: $yellow-ink; font-size: 10px; font-weight: 800; vertical-align: 1px; }

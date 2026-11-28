@@ -1,8 +1,9 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.headBottom { display: flex; flex-direction: column; gap: 10px; }
-.summary { margin: 0; font-size: 13px; color: $on-primary-soft; }
+.headBottom { display: flex; flex-direction: column; gap: 12px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 10px; }
+.summary { margin: 0; min-width: 0; font-size: 13px; color: $on-primary-soft; }
 .row { display: inline-flex; gap: 6px; align-items: center; }
 
 %notice {
@@ -19,20 +20,12 @@
 .noticeAction { font-weight: 700; color: $warn-ink; }
 .noticeDone { @extend %notice; background: $success-soft; color: $success-ink; font-weight: 600; }
 
-.aside { display: flex; align-items: center; gap: 6px; }
+.aside { display: flex; align-items: center; gap: 8px; }
 
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 2px 2px 4px;
-  font-size: 12px;
-  font-weight: 600;
-}
-%legendDot { display: inline-flex; align-items: center; gap: 6px; &::before { content: ''; width: 12px; height: 12px; border-radius: 4px; } }
+%legendDot { display: inline-flex; align-items: center; gap: 5px; &::before { content: ''; width: 11px; height: 11px; border-radius: 3px; } }
+.legendRow { display: inline-flex; gap: 12px; }
 .legendMain { @extend %legendDot; color: $ink; &::before { background: $surface; border: 1.5px solid $primary; } }
-.legendSub { @extend %legendDot; color: var(--c-explore-ink); &::before { width: 10px; height: 10px; background: var(--c-explore-soft); border: 1.5px dashed var(--c-explore); } }
-.legendHint { margin-left: auto; font-weight: 400; color: $muted; }
+.legendSub { @extend %legendDot; color: var(--c-explore-ink); &::before { width: 9px; height: 9px; background: var(--c-explore-soft); border: 1.5px dashed var(--c-explore); } }
 
 /* Thẻ gợi ý chế độ Khám phá */
 .modeHint {
@@ -42,10 +35,14 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  /* Chiều cao cố định ở cả hai chế độ */
+  height: 60px;
+  padding: 0 12px;
   border-radius: $radius-md;
   background: $surface;
   border: 1px solid $line;
+  transition: background 0.25s ease, border-color 0.25s ease;
+  &:disabled { cursor: default; }
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   text-align: left;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -68,11 +65,16 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  b { font-size: 13px; color: $ink; }
-  span { font-size: 12px; color: $muted; }
+  b { font-size: 13px; color: $ink; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  > span { font-size: 12px; color: $muted; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+.modeHintOn { background: var(--c-explore-soft); border-color: color-mix(in srgb, var(--c-explore) 45%, transparent); border-style: dashed; }
+.modeHintOn .modeHintIcon { background: var(--c-explore); color: #fff; }
+.modeHintOn .modeHintAction { background: $surface; color: var(--c-explore-ink); box-shadow: inset 0 0 0 1px var(--c-explore); }
 .modeHintAction {
   flex: none;
+  min-width: 48px;
+  text-align: center;
   padding: 6px 12px;
   border-radius: $radius-pill;
   font-size: 12px;
@@ -90,3 +92,6 @@
   border: 1px solid $primary;
 }
 .newScheduleAction { flex: none; font-weight: 700; color: $on-primary; background: $primary; padding: 6px 12px; border-radius: $radius-pill; }
+
+/* Nút nổi Đề xuất đổi lịch: gọn, bo tròn hẳn, bóng nhẹ */
+.fabBtn.fabBtn { min-height: 40px; padding: 0 16px 0 14px; border-radius: $radius-pill; font-size: 13px; font-weight: 700; gap: 6px; }

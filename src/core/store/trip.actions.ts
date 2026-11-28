@@ -250,21 +250,42 @@ export interface ConfirmCompletionInput {
   actualTotal: number;
   payMethod: PayMethod;
   paidBy?: string;
+  /** Chỉ dùng cho mốc nhóm khám phá */
+  explorePerPerson?: number;
+  explorePaidBy?: string;
+  exploreHeadcount?: number;
+  exploreMembers?: string[];
+  /** advance: một người đại diện trả · self: ai nấy tự trả phần mình */
+  explorePayMode?: 'advance' | 'self';
 }
 
 export function confirmCompletion(blockId: string, input: ConfirmCompletionInput) {
   return update((s) => {
     if (!isLeader(s) || s.completions[blockId]) return s;
     const at = nowISO();
-    const fromFund = input.payMethod === 'fund';
+    // Mốc nhóm khám phá: chỉ ghi chi phí tham khảo mỗi người, không bao giờ trừ quỹ
+    const explore = s.schedule.find((b) => b.id === blockId)?.track === 'explore';
+    const paidBy = explore && input.explorePayMode !== 'self' ? input.explorePaidBy : undefined;
+    const data: ConfirmCompletionInput = explore
+      ? {
+          actualTotal: 0,
+          payMethod: 'self',
+          explorePerPerson: Math.max(0, input.explorePerPerson ?? 0),
+          explorePaidBy: paidBy,
+          // Người trả luôn nằm trong danh sách người đi
+          exploreMembers: [...new Set([...(input.exploreMembers ?? []), ...(paidBy ? [paidBy] : [])])],
+          exploreHeadcount: Math.max(1, new Set([...(input.exploreMembers ?? []), ...(paidBy ? [paidBy] : [])]).size),
+        }
+      : { actualTotal: input.actualTotal, payMethod: input.payMethod, paidBy: input.paidBy };
+    const fromFund = data.payMethod === 'fund';
     return {
       ...s,
       completions: {
         ...s.completions,
-        [blockId]: { blockId, ...input, confirmedBy: s.currentMemberId, at },
+        [blockId]: { blockId, ...data, confirmedBy: s.currentMemberId, at },
       },
       pendingCompletions: s.pendingCompletions.filter((p) => p.blockId !== blockId),
-      fund: fromFund ? moveFund(s, s.fund, -input.actualTotal, 'completion', `Chi: ${blockTitle(s, blockId)}`) : s.fund,
+      fund: fromFund ? moveFund(s, s.fund, -data.actualTotal, 'completion', `Chi: ${blockTitle(s, blockId)}`) : s.fund,
     };
   });
 }
@@ -466,6 +487,15 @@ export function setRoundPaid(roundId: string, memberId: string, paid: boolean) {
   });
 }
 
+/** Lưu / xoá mã QR nhận tiền của một người (nhóm trưởng thao tác) */
+export function setPayerQr(memberId: string, dataUrl: string | null) {
+  return update((s) => {
+    if (!isLeader(s)) return s;
+    const { [memberId]: _old, ...rest } = s.fund.payerQrs ?? {};
+    return { ...s, fund: { ...s.fund, payerQrs: dataUrl ? { ...rest, [memberId]: dataUrl } : rest } };
+  });
+}
+
 export function setMomo(info: Partial<MomoInfo>) {
   return update((s) => (isLeader(s) ? { ...s, fund: { ...s.fund, momo: { ...s.fund.momo, ...info } } } : s));
 }
@@ -481,7 +511,7 @@ export interface ResetOptions {
   spending: boolean;
   /** Bỏ tick đã nộp ở mọi lần thu, đưa số dư quỹ về 0 */
   fund: boolean;
-  /** Thay lịch hiện tại bằng lịch mẫu mới (Nhóm nghỉ & Nhóm check-in), bỏ các đánh dấu hoàn thành cũ */
+  /** Thay lịch hiện tại bằng lịch mẫu mới (Nhóm nghỉ & Nhóm khám phá), bỏ các đánh dấu hoàn thành cũ */
   schedule?: boolean;
 }
 
@@ -504,7 +534,7 @@ export function resetTripData(options: ResetOptions) {
             number: currentVersionNumber(next.versions) + 1,
             type: 'edit',
             at,
-            title: 'Nạp lịch Nhóm nghỉ & Nhóm check-in',
+            title: 'Nạp lịch Nhóm nghỉ & Nhóm khám phá',
             proposedBy: s.currentMemberId,
             decidedBy: s.currentMemberId,
             changes: diffSchedules(s.schedule, SEED_SCHEDULE, s.members.length),
@@ -562,7 +592,7 @@ export function updateTripInfo(info: { name: string; subtitle: string }) {
   });
 }
 
-/** Nhóm trưởng nạp lịch Nhóm nghỉ & Nhóm check-in thay cho lịch hiện tại (giữ lịch sử, quỹ, chi tiêu) */
+/** Nhóm trưởng nạp lịch Nhóm nghỉ & Nhóm khám phá thay cho lịch hiện tại (giữ lịch sử, quỹ, chi tiêu) */
 export function loadNewSchedule() {
   return resetTripData({ schedule: true, history: false, ledger: false, spending: false, fund: false });
 }
@@ -572,7 +602,7 @@ export function loadNewSchedule() {
 /** Giữ tối đa chừng này thông báo để document không phình to */
 const ANNOUNCEMENT_LIMIT = 50;
 
-export function postAnnouncement(input: { title: string; body: string; important?: boolean }) {
+export function postAnnouncement(input: { title: string; body: string; important?: boolean; recipients?: string[] }) {
   return update((s) => {
     if (!isLeader(s)) return s;
     const item = {
@@ -582,6 +612,7 @@ export function postAnnouncement(input: { title: string; body: string; important
       createdBy: s.currentMemberId,
       createdAt: nowISO(),
       important: input.important || undefined,
+      recipients: input.recipients && input.recipients.length > 0 ? input.recipients : undefined,
     };
     return { ...s, announcements: [item, ...(s.announcements ?? [])].slice(0, ANNOUNCEMENT_LIMIT) };
   });

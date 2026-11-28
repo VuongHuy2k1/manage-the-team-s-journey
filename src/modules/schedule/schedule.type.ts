@@ -4,10 +4,10 @@ export type DayNumber = 0 | 1 | 2 | 3;
 export type Category = 'food' | 'place' | 'move' | 'rest';
 
 /** Chi phí nhập theo mỗi người hay cả nhóm (cả nhóm sẽ tự chia đầu người) */
-/** Chế độ xem lịch: thư giãn chỉ thấy lịch chính, khám phá thấy thêm lịch phụ check-in */
+/** Chế độ xem lịch: thư giãn chỉ thấy lịch chính, khám phá thấy thêm lịch phụ khám phá */
 export type TripMode = 'relax' | 'explore';
 
-/** main: cả nhóm / nhóm nghỉ · explore: lịch phụ của nhóm check-in */
+/** main: cả nhóm / nhóm nghỉ · explore: lịch phụ của nhóm khám phá */
 export type Track = 'main' | 'explore';
 
 export type CostUnit = 'person' | 'group';

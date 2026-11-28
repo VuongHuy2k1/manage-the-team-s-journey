@@ -1,6 +1,26 @@
 @use 'tokens' as *;
 
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
+  /* Dùng margin thay cho gap để mốc thu gọn không chừa khoảng trống */
+  > li {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-top: 8px;
+    transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.25s ease;
+    &:first-child { margin-top: 0; }
+  }
+}
+.fold { min-height: 0; }
+/* Mốc check-in luôn cắt phần thừa để lúc mở / thu không đè lên mốc khác */
+.subItem > .fold { overflow: hidden; }
+/* Thư giãn: mốc check-in thu gọn mượt thay vì biến mất đột ngột */
+.collapsed {
+  grid-template-rows: 0fr !important;
+  margin-top: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  &::before { opacity: 0; }
+}
 .empty { margin: 0; padding: 20px 16px; text-align: center; color: $muted; background: $surface; border: 1px dashed $subtle; border-radius: $radius-lg; }
 .navBtn { color: $primary; background: $primary-soft; width: 36px; min-height: 36px; border-radius: 10px; margin-right: 4px; }
 
@@ -8,7 +28,6 @@
 .subItem {
   position: relative;
   margin-left: 22px;
-  margin-top: -2px;
   &::before {
     content: '';
     position: absolute;

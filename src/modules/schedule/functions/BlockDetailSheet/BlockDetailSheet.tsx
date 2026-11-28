@@ -33,7 +33,7 @@ export function BlockDetailSheet({ block, dayBlocks, memberCount, onClose, onDir
       header={
         b && (
           <span className={styles.tags}>
-            {sub ? <span className={styles.subTag}>Nhóm check-in</span> : <span className={styles.mainTag}>Lịch chính · cả nhóm</span>}
+            {sub ? <span className={styles.subTag}>Nhóm khám phá</span> : <span className={styles.mainTag}>Lịch chính · cả nhóm</span>}
             <Chip tone={b.category}>{CATEGORY_LABEL[b.category]}</Chip>
           </span>
         )
@@ -79,7 +79,7 @@ export function BlockDetailSheet({ block, dayBlocks, memberCount, onClose, onDir
 
           {related.length > 0 && (
             <div className={sub ? styles.relatedMain : styles.relatedSub}>
-              <span className={styles.relatedLabel}>{sub ? 'Lúc này cả nhóm đang' : 'Cùng lúc, nhóm check-in đi'}</span>
+              <span className={styles.relatedLabel}>{sub ? 'Lúc này cả nhóm đang' : 'Cùng lúc, nhóm khám phá đi'}</span>
               {related.map((r) => (
                 <span key={r.id} className={styles.relatedItem}>
                   <b>{timeRangeText(r)}</b> {fillText(r.title, memberCount)}

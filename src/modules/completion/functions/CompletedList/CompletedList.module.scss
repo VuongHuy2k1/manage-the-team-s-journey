@@ -1,8 +1,13 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.list { display: flex; flex-direction: column; gap: 14px; }
-.group { display: flex; flex-direction: column; gap: 8px; }
+.list { display: flex; flex-direction: column; }
+/* Nhóm ngày / từng mốc thu gọn mượt khi đổi chế độ (thay vì gap để không chừa khoảng trống) */
+.group, .row { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.25s ease; }
+.group + .group { margin-top: 14px; }
+.row { margin-top: 8px; }
+.fold { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.collapsed { grid-template-rows: 0fr; margin-top: 0 !important; opacity: 0; pointer-events: none; }
 .groupTitle { @include label-caps; letter-spacing: 0.1em; }
 .empty {
   background: $surface;

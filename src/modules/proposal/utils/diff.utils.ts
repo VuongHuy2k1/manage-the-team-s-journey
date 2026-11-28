@@ -38,7 +38,7 @@ function fieldDiffs(base: Block, next: Block, memberCount: number): FieldDiff[] 
     diffs.push({ before: base.lat !== undefined ? 'Vị trí cũ trên bản đồ' : 'Chưa ghim bản đồ', after: next.lat !== undefined ? 'Ghim vị trí mới' : 'Bỏ ghim bản đồ' });
   }
   if ((base.track ?? 'main') !== (next.track ?? 'main')) {
-    const name = (b: Block) => (b.track === 'explore' ? 'Lịch phụ nhóm check-in' : 'Lịch chính');
+    const name = (b: Block) => (b.track === 'explore' ? 'Lịch phụ nhóm khám phá' : 'Lịch chính');
     diffs.push({ before: name(base), after: name(next) });
   }
   if ((base.note ?? '') !== (next.note ?? '')) {

@@ -8,4 +8,6 @@ export interface CompletedItemProps {
   estimatePerPerson: number | null;
   diff: number | null;
   trailing?: ReactNode;
+  /** Khoản khám phá: giá mỗi người đi, không so dự tính */
+  checkin?: boolean;
 }

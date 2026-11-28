@@ -17,10 +17,13 @@ export function AppHeader({ title, eyebrow, variant = 'brand', backHref, aside, 
   return (
     <header className={cx(styles.header, styles[variant])}>
       {decorated && (
-        <svg className={styles.hills} viewBox="0 0 180 140" aria-hidden="true">
-          <circle cx="110" cy="60" r="70" fill="currentColor" opacity="0.07" />
-          <circle cx="150" cy="112" r="40" fill="currentColor" opacity="0.07" />
-        </svg>
+        // Lớp cắt riêng cho hình trang trí, để header không cần overflow: hidden (chú thích nút không bị cắt)
+        <span className={styles.decor} aria-hidden="true">
+          <svg className={styles.hills} viewBox="0 0 180 140">
+            <circle cx="110" cy="60" r="70" fill="currentColor" opacity="0.07" />
+            <circle cx="150" cy="112" r="40" fill="currentColor" opacity="0.07" />
+          </svg>
+        </span>
       )}
       <div className={styles.top}>
         {backHref && (
@@ -29,7 +32,8 @@ export function AppHeader({ title, eyebrow, variant = 'brand', backHref, aside, 
           </Link>
         )}
         <div className={styles.titles}>
-          {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+          {/* Nền màu: dòng phụ nằm dưới cả hàng (tên + cụm nút) để tên và nút luôn cùng một hàng */}
+          {eyebrow && variant !== 'brand' && <span className={styles.eyebrow}>{eyebrow}</span>}
           {titleAction ? (
             <span className={styles.titleRow}>
               <h1 className={styles.title}>{title}</h1>
@@ -41,6 +45,7 @@ export function AppHeader({ title, eyebrow, variant = 'brand', backHref, aside, 
         </div>
         {aside && <div className={styles.aside}>{aside}</div>}
       </div>
+      {eyebrow && variant === 'brand' && <p className={styles.sub}>{eyebrow}</p>}
       {children && <div className={styles.bottom}>{children}</div>}
     </header>
   );

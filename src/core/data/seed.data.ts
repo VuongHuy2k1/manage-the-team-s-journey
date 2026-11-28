@@ -17,7 +17,7 @@ const HOTEL = '[Địa chỉ khách sạn]';
 /** Giá mỗi người theo khoảng (nghìn đồng → đồng), amount là mức cao để thu quỹ an toàn */
 const r = (min: number, max: number) => ({ amount: max * 1000, min: min * 1000, unit: 'person' as const });
 const free = () => p(0);
-/** Lịch phụ nhóm check-in: tự túc, không tính vào quỹ chung */
+/** Lịch phụ nhóm khám phá: tự túc, không tính vào quỹ chung */
 const EXPLORE = { track: 'explore' as const };
 const MEET = { track: 'explore' as const, estimate: null, costLabel: 'Điểm hẹn' };
 
@@ -25,8 +25,8 @@ const MEET = { track: 'explore' as const, estimate: null, costLabel: 'Điểm h�
 export const SEED_SCHEDULE_VERSION = 5;
 
 /**
- * Lịch 3N2Đ – Nhóm nghỉ & Nhóm check-in.
- * Cả nhóm đi toàn bộ lịch chính; trong các khung nghỉ, nhóm check-in tách ra đi lịch phụ rồi quay lại mốc kế tiếp.
+ * Lịch 3N2Đ – Nhóm nghỉ & Nhóm khám phá.
+ * Cả nhóm đi toàn bộ lịch chính; trong các khung nghỉ, nhóm khám phá tách ra đi lịch phụ rồi quay lại mốc kế tiếp.
  * Trong chữ có thể dùng {n} (số người), {bikes} (số xe máy), {jeeps} (số xe jeep): app tự thay theo số thành viên.
  */
 export const SEED_SCHEDULE: Block[] = [

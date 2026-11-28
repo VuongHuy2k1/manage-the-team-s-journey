@@ -16,3 +16,26 @@
 .sub { margin: 0; font-size: 12px; color: $muted; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .important { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: $ink; input { width: 18px; height: 18px; accent-color: $primary; } }
+
+.pickWrap { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: $line-soft; }
+.pickHead { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: $muted; b { color: $ink; } }
+.pickAll { appearance: none; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; color: $primary; cursor: pointer; padding: 4px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+.person {
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-radius: 10px;
+  font-size: 11px;
+  color: $ink;
+  transition: opacity 0.15s ease;
+  span { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.off { opacity: 0.45; }

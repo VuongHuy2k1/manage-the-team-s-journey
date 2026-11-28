@@ -23,3 +23,15 @@
   padding: 4px;
   &[aria-pressed='true'] { color: $ink; font-weight: 700; }
 }
+
+.explore { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; background: var(--c-explore-soft); color: var(--c-explore-ink); border: 1px dashed var(--c-explore); }
+
+.qrRow { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--c-line); border-radius: 12px; }
+.qrThumb { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid var(--c-line); flex: none; }
+.qrEmpty { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; color: var(--c-muted); border: 1.5px dashed var(--c-line); border-radius: 8px; }
+.qrText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; span { font-size: 11px; color: var(--c-muted); } }
+.qrUpload { flex: none; cursor: pointer; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--c-explore-soft); color: var(--c-explore-ink); }
+.off { opacity: 0.45; }
+.qrSaved { border-color: var(--c-success); background: var(--c-success-soft); .qrText b { color: var(--c-success-ink); } }
+.avatarWrap { position: relative; display: inline-flex; }
+.qrDot { position: absolute; right: -6px; bottom: -3px; padding: 0 3px; border-radius: 6px; font-size: 8px; font-weight: 800; line-height: 13px; background: var(--c-success); color: #fff; box-shadow: 0 0 0 2px var(--c-surface); }

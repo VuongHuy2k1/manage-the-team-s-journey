@@ -25,6 +25,12 @@ $line-soft: var(--c-line-soft);
 $subtle: var(--c-subtle);
 $on-primary: var(--c-on-primary);
 $on-primary-soft: var(--c-on-primary-soft);
+// Header (nền màu): tách riêng để chế độ Thư giãn dùng nền kem, chữ tối
+$header-bg: var(--c-header-bg);
+$on-header: var(--c-on-header);
+$on-header-soft: var(--c-on-header-soft);
+$header-overlay: var(--c-header-overlay);
+$header-line: var(--c-header-line);
 
 $font-body: var(--font-body);
 $font-mono: var(--font-mono);

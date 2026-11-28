@@ -23,7 +23,7 @@ export function RequestsScreen() {
 
   return (
     <>
-      <AppHeader title="Yêu cầu đổi lịch" aside={<span className={styles.aside}>{isLeader && <RoleTag />}<AccountMenu /></span>}>
+      <AppHeader title="Yêu cầu đổi lịch" eyebrow={isLeader ? 'Bạn là nhóm trưởng' : undefined} aside={<AccountMenu />}>
         <nav className={styles.tabs} aria-label="Yêu cầu">
           <span className={styles.tabOn} aria-current="page">Chờ duyệt ({pending.length})</span>
           <Link href={ROUTES.history} className={styles.tab}>Lịch sử ({historyCount})</Link>

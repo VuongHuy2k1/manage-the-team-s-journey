@@ -14,14 +14,14 @@ import { DirectionsDialog } from '../DirectionsDialog/DirectionsDialog';
 import styles from './ScheduleList.module.scss';
 import type { ScheduleListProps } from './ScheduleList.type';
 
-export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListProps) {
+export function ScheduleList({ blocks, memberCount, pendingIds, showExplore = true }: ScheduleListProps) {
   const directions = useDirections();
   const isLeader = useIsLeader();
   const [completing, setCompleting] = useState<Block | null>(null);
   const [detail, setDetail] = useState<Block | null>(null);
   const { toast, show } = useToast();
 
-  if (blocks.length === 0) {
+  if (blocks.filter((b) => showExplore || !isExplore(b)).length === 0) {
     return <p className={styles.empty}>Đã xong hết các mốc trong ngày này.</p>;
   }
 
@@ -31,7 +31,14 @@ export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListPr
         {blocks.map((block) => {
           const pending = pendingIds.has(block.id);
           return (
-            <li key={block.id} className={cx(isExplore(block) && styles.subItem)}>
+            <li
+              key={block.id}
+              className={cx(isExplore(block) && styles.subItem, isExplore(block) && !showExplore && styles.collapsed)}
+              aria-hidden={isExplore(block) && !showExplore ? true : undefined}
+              // Thu gọn thì không bấm / tab tới được (React 18 cần inert dạng chuỗi)
+              {...(isExplore(block) && !showExplore ? ({ inert: '' } as Record<string, string>) : {})}
+            >
+              <div className={styles.fold}>
               <ScheduleBlock
                 block={block}
                 memberCount={memberCount}
@@ -44,6 +51,7 @@ export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListPr
                   </>
                 }
               />
+              </div>
             </li>
           );
         })}

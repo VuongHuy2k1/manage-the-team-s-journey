@@ -2,11 +2,11 @@
 
 import { memberName } from '@/modules/member';
 import { indexMembers } from '@/modules/member/utils/role.utils';
-import { Button, formatK } from '@/modules/ui-core';
+import { Button, cx, formatK } from '@/modules/ui-core';
 import { CompletedItem } from '../../components/CompletedItem/CompletedItem';
 import type { CompletedRow } from '../../hooks/useCompleted.hook';
 import { useCompleted } from '../../hooks/useCompleted.hook';
-import { fillText } from '@/modules/schedule/utils/schedule.utils';
+import { fillText, isExplore } from '@/modules/schedule/utils/schedule.utils';
 import styles from './CompletedList.module.scss';
 import type { CompletedListProps } from './CompletedList.type';
 
@@ -15,9 +15,14 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
   const byId = indexMembers(data.members);
 
   const payText = (row: CompletedRow) => {
+    if (isExplore(row.block)) {
+      const c = row.completion;
+      const goers = c.exploreMembers?.length ?? c.exploreHeadcount ?? 0;
+      return `Khám phá · ${c.explorePaidBy ? `${memberName(byId, c.explorePaidBy)} trả` : 'tự trả'}${goers ? ` · ${goers} người đi` : ''}`;
+    }
     const total = formatK(row.completion.actualTotal);
     if (row.completion.payMethod === 'fund') return `Trừ quỹ ${total}`;
-    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} ứng ${total}`;
+    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} đại diện trả ${total}`;
     return 'Ai nấy trả';
   };
 
@@ -33,15 +38,18 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
   return (
     <div className={styles.list}>
       {data.groups.map((group) => (
-        <section key={group.day} className={styles.group} aria-label={group.label}>
+        <section key={group.day} className={cx(styles.group, group.hidden && styles.collapsed)} aria-label={group.label} aria-hidden={group.hidden || undefined}>
+          <div className={styles.fold}>
           <h2 className={styles.groupTitle}>{group.label}</h2>
           {group.rows.map((row) => (
+            <div key={row.block.id} className={cx(styles.row, row.hidden && styles.collapsed)} aria-hidden={row.hidden || undefined}>
+            <div className={styles.fold}>
             <CompletedItem
-              key={row.block.id}
               title={fillText(row.block.title, data.memberCount)}
               meta={[row.block.time, payText(row)].filter(Boolean).join(' · ')}
               actualPerPerson={row.actualPerPerson}
               estimatePerPerson={row.estimatePerPerson}
+              checkin={isExplore(row.block)}
               diff={row.diff}
               trailing={
                 data.isLeader ? (
@@ -49,7 +57,10 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
                 ) : undefined
               }
             />
+            </div>
+            </div>
           ))}
+          </div>
         </section>
       ))}
     </div>

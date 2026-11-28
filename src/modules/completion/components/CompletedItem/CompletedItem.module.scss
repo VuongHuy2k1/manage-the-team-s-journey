@@ -8,3 +8,6 @@
 .money { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
 .compare { display: flex; gap: 6px; align-items: center; }
 .est { font-size: 11px; color: $muted; }
+
+.checkinItem { border-style: dashed; border-color: var(--c-explore); background: color-mix(in srgb, var(--c-explore-soft) 60%, var(--c-surface)); }
+.checkinCheck { background: var(--c-explore) !important; }

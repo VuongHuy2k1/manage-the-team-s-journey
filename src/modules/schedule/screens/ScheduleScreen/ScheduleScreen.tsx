@@ -6,10 +6,9 @@ import { loadNewSchedule } from '@/core/store/trip.actions';
 import { MAIN_NAV } from '@/core/config/nav.config';
 import { ROUTES } from '@/core/config/routes.config';
 import { AccountMenu, useIsLeader } from '@/modules/member';
-import { AppHeader, BottomNav, Button, ConfirmDialog, DayTabs, Icon, MoneyText, cx, notify } from '@/modules/ui-core';
+import { AppHeader, BottomNav, Button, ConfirmDialog, DayTabs, Icon, cx, formatK, notify } from '@/modules/ui-core';
 import { DayHeader } from '../../components/DayHeader/DayHeader';
-import { ModeToggle } from '../../components/ModeToggle/ModeToggle';
-import { rangeText } from '../../utils/schedule.utils';
+import { modeScopeLabel, rangeText } from '../../utils/schedule.utils';
 import { ScheduleTemplate } from '../../components/ScheduleTemplate/ScheduleTemplate';
 import { ScheduleList } from '../../functions/ScheduleList/ScheduleList';
 import { TripTitleEdit } from '../../functions/TripTitleEdit/TripTitleEdit';
@@ -29,22 +28,16 @@ export function ScheduleScreen() {
       header={
         <AppHeader
           decorated
-          eyebrow={[trip.subtitle, `${s.memberCount} người`].filter(Boolean).join(' · ')}
+          eyebrow={[trip.subtitle, `${s.memberCount} người`, `Dự tính ${modeScopeLabel(s.mode === 'explore')} ${rangeText(s.tripRangePerPerson)} / người`, `Quỹ còn ${formatK(s.fundBalance)}`]
+            .filter(Boolean)
+            .join(' · ')}
           title={trip.name}
           titleAction={<TripTitleEdit />}
           aside={
-            <div className={styles.aside}>
-              <ModeToggle mode={s.mode} onChange={s.setMode} />
-              <AccountMenu compact />
-            </div>
+            <AccountMenu />
           }
         >
-          <div className={styles.headBottom}>
-            <p className={styles.summary}>
-              Dự tính {rangeText(s.tripRangePerPerson)} / người · Quỹ còn <MoneyText value={s.fundBalance} format="k" />
-            </p>
-            <DayTabs options={s.days} value={s.day} onChange={(d) => s.setDay(d as Exclude<DayNumber, 0>)} />
-          </div>
+          <DayTabs options={s.days} value={s.day} onChange={(d) => s.setDay(d as Exclude<DayNumber, 0>)} />
         </AppHeader>
       }
       notices={
@@ -52,12 +45,12 @@ export function ScheduleScreen() {
           {s.needsNewSchedule && (
             isLeader ? (
               <button type="button" className={styles.newSchedule} onClick={() => setConfirmLoad(true)}>
-                <span><b>Lịch mới “Nhóm nghỉ & Nhóm check-in”</b> chưa được nạp cho nhóm</span>
+                <span><b>Lịch mới “Nhóm nghỉ & Nhóm khám phá”</b> chưa được nạp cho nhóm</span>
                 <span className={styles.newScheduleAction}>Nạp ngay</span>
               </button>
             ) : (
               <div className={styles.newSchedule}>
-                <span>Nhóm trưởng chưa nạp lịch mới “Nhóm nghỉ & Nhóm check-in”</span>
+                <span>Nhóm trưởng chưa nạp lịch mới “Nhóm nghỉ & Nhóm khám phá”</span>
               </div>
             )
           )}
@@ -81,7 +74,7 @@ export function ScheduleScreen() {
         </>
       }
       fab={
-        <Button href={ROUTES.draft} variant="accent" size="lg" icon="edit">
+        <Button href={ROUTES.draft} variant="accent" size="md" icon="edit" className={styles.fabBtn}>
           {s.hasDraft ? 'Tiếp tục bản nháp' : 'Đề xuất đổi lịch'}
         </Button>
       }
@@ -90,8 +83,8 @@ export function ScheduleScreen() {
       <ConfirmDialog
         open={confirmLoad}
         onClose={() => setConfirmLoad(false)}
-        title="Nạp lịch Nhóm nghỉ & Nhóm check-in?"
-        subtitle="Lịch hiện tại của cả nhóm sẽ được thay bằng lịch mới (có lịch phụ cho nhóm check-in). Lịch cũ vẫn xem lại được trong Lịch sử; các đánh dấu hoàn thành cũ sẽ bị bỏ. Quỹ và chi tiêu giữ nguyên."
+        title="Nạp lịch Nhóm nghỉ & Nhóm khám phá?"
+        subtitle="Lịch hiện tại của cả nhóm sẽ được thay bằng lịch mới (có lịch phụ cho nhóm khám phá). Lịch cũ vẫn xem lại được trong Lịch sử; các đánh dấu hoàn thành cũ sẽ bị bỏ. Quỹ và chi tiêu giữ nguyên."
         icon="calendar"
         actions={
           <>
@@ -115,26 +108,29 @@ export function ScheduleScreen() {
           </>
         }
       />
-      <DayHeader title={s.dayMeta.title} totalText={rangeText(s.dayRangePerPerson)} />
-      {s.mode === 'explore' ? (
-        <div className={styles.legend}>
-          <span className={styles.legendMain}>Lịch chính</span>
-          <span className={styles.legendSub}>Nhóm check-in</span>
-          <span className={styles.legendHint}>Bấm vào mốc để xem chi tiết</span>
-        </div>
-      ) : (
-        s.exploreCount > 0 && (
-          <button type="button" className={styles.modeHint} onClick={() => s.setMode('explore')}>
-            <span className={styles.modeHintIcon}><Icon name="camera" size={18} /></span>
-            <span className={styles.modeHintText}>
-              <b>{s.exploreCount} điểm check-in hôm nay</b>
-              <span>Dành cho ai muốn tranh thủ chụp ảnh lúc nhóm nghỉ</span>
+      <DayHeader title={s.dayMeta.title} totalText={rangeText(s.dayRangePerPerson)} scope={modeScopeLabel(s.mode === 'explore')} />
+      {/* Một khung cố định cho cả hai chế độ để đổi chế độ không làm nội dung nhảy */}
+      <button
+        type="button"
+        className={cx(styles.modeHint, s.exploring && styles.modeHintOn)}
+        onClick={() => s.setMode(s.exploring ? 'relax' : 'explore')}
+        disabled={!s.exploring && s.exploreCount === 0}
+      >
+        <span className={styles.modeHintIcon}><Icon name="camera" size={18} /></span>
+        <span className={styles.modeHintText}>
+          <b>{s.exploreCount > 0 ? `${s.exploreCount} điểm khám phá hôm nay` : 'Hôm nay chỉ có lịch chính'}</b>
+          {s.exploring ? (
+            <span className={styles.legendRow}>
+              <span className={styles.legendMain}>Lịch chính</span>
+              <span className={styles.legendSub}>Nhóm khám phá</span>
             </span>
-            <span className={styles.modeHintAction}>Xem</span>
-          </button>
-        )
-      )}
-      <ScheduleList blocks={s.remaining} memberCount={s.memberCount} pendingIds={s.pendingIds} />
+          ) : (
+            <span>{s.exploreCount > 0 ? 'Dành cho ai muốn tranh thủ chụp ảnh lúc nhóm nghỉ' : 'Bấm vào mốc để xem chi tiết'}</span>
+          )}
+        </span>
+        {(s.exploring || s.exploreCount > 0) && <span className={styles.modeHintAction}>{s.exploring ? 'Ẩn' : 'Xem'}</span>}
+      </button>
+      <ScheduleList blocks={s.listBlocks} showExplore={s.exploring} memberCount={s.memberCount} pendingIds={s.pendingIds} />
     </ScheduleTemplate>
   );
 }

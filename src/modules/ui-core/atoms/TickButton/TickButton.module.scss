@@ -1,31 +1,40 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
+/* Ô tick hoàn thành: vòng tròn mảnh, rê / nhấn thì đổ màu mượt, tick xong nảy nhẹ */
 .button {
   @include reset-button;
   @include focus-ring;
-  width: $touch;
-  height: $touch;
+  width: 40px;
+  height: 40px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: $radius-md;
+  border-radius: 50%;
+  transition: background 0.18s ease;
 
-  &:hover .circle { border-color: $success; background: $success-soft; }
+  @media (hover: hover) {
+    &:hover:not(:disabled) { background: $success-soft; }
+    &:hover:not(:disabled) .circle:not(.checked) { border-color: $success; color: $success; }
+  }
+  &:active:not(:disabled) .circle { transform: scale(0.9); }
 }
 
 .circle {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 2px solid $subtle;
+  border: 1.5px solid $subtle;
   background: $surface;
   display: flex;
   align-items: center;
   justify-content: center;
   color: transparent;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.checked { background: $success; border-color: $success; color: $on-primary; }
+.checked { background: $success; border-color: $success; color: #fff; animation: tick-pop 0.3s ease-out; }
 .pending { border-style: dashed; border-color: $accent; color: $accent; }
+
+@keyframes tick-pop { 50% { transform: scale(1.18); } }

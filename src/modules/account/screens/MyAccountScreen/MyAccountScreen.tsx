@@ -8,6 +8,7 @@ import { AppHeader, Button, FormField, Icon, Input, cx } from '@/modules/ui-core
 import type { IconName } from '@/modules/ui-core';
 import { AvatarPicker } from '../../components/AvatarPicker/AvatarPicker';
 import { useMyAccount } from '../../hooks/useMyAccount.hook';
+import { APP_VERSION, BUILD_ID, BUILD_TIME } from '@/modules/release/data/version';
 import styles from './MyAccountScreen.module.scss';
 
 function LinkRow({ href, icon, title, sub }: { href: string; icon: IconName; title: string; sub: string }) {
@@ -64,6 +65,10 @@ export function MyAccountScreen() {
         </section>
 
         <Button size="lg" block icon="logout" onClick={a.signOut}>Đăng xuất</Button>
+        <p className={styles.version}>
+          Phiên bản {APP_VERSION} · bản {BUILD_ID}
+          {BUILD_TIME && ` · ${new Date(BUILD_TIME).toLocaleDateString('vi-VN')}`}
+        </p>
       </main>
     </>
   );

@@ -107,7 +107,7 @@ export function BlockEditorSheet({ open, block, defaultDay, memberCount, onClose
         </div>
       )}
 
-      <FormField label="Thuộc lịch" hint="Nhóm check-in: chỉ hiện ở chế độ Khám phá, đi trong lúc nhóm nghỉ">
+      <FormField label="Thuộc lịch" hint="Nhóm khám phá: chỉ hiện ở chế độ Khám phá, đi trong lúc nhóm nghỉ">
         <SegmentedControl options={TRACK_OPTIONS} value={f.track} onChange={set.setTrack} ariaLabel="Thuộc lịch" variant="track" />
       </FormField>
 

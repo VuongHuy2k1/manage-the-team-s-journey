@@ -8,7 +8,7 @@ import styles from './QrViewer.module.scss';
 import type { QrViewerProps } from './QrViewer.type';
 
 /** Xem mã QR toàn màn hình để quét dễ, và tải ảnh QR về máy */
-export function QrViewer({ open, onClose, momo, target }: QrViewerProps) {
+export function QrViewer({ open, onClose, momo, target, brand = 'Quỹ nhóm · MoMo', amountLabel = 'Mỗi người góp', fileName = 'qr-quy-nhom-momo.png' }: QrViewerProps) {
   const [saved, setSaved] = useState<'' | 'shared' | 'downloaded' | 'error'>('');
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function QrViewer({ open, onClose, momo, target }: QrViewerProps) {
 
   const download = async () => {
     try {
-      setSaved(await saveImage(momo.qrDataUrl as string, 'qr-quy-nhom-momo.png'));
+      setSaved(await saveImage(momo.qrDataUrl as string, fileName));
     } catch {
       setSaved('error');
     }
@@ -40,14 +40,14 @@ export function QrViewer({ open, onClose, momo, target }: QrViewerProps) {
         <button type="button" className={styles.close} onClick={onClose} aria-label="Đóng">
           <Icon name="close" size={22} />
         </button>
-        <span className={styles.brand}>Quỹ nhóm · MoMo</span>
+        <span className={styles.brand}>{brand}</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={momo.qrDataUrl} alt="Mã QR MoMo của quỹ nhóm" className={styles.qr} />
         <div className={styles.info}>
           {momo.accountName && <b>{momo.accountName}</b>}
           {momo.phone && <span className={styles.phone}>{momo.phone}</span>}
           <span>Nội dung: <b>{momo.note}</b></span>
-          <span>Mỗi người góp <MoneyText value={target} /></span>
+          <span>{amountLabel} <MoneyText value={target} /></span>
         </div>
         <Button size="lg" variant="primary" block icon="arrow-down-right" onClick={download}>
           Tải mã QR về máy

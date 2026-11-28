@@ -9,7 +9,7 @@ export type CostType = 'priced' | 'free' | 'unknown' | 'label';
 
 export const TRACK_OPTIONS: { value: Track; label: string }[] = [
   { value: 'main', label: 'Lịch chính (cả nhóm)' },
-  { value: 'explore', label: 'Nhóm check-in' },
+  { value: 'explore', label: 'Nhóm khám phá' },
 ];
 
 export const COST_TYPE_OPTIONS: { value: CostType; label: string }[] = [

@@ -9,7 +9,8 @@ const UNIT_OPTIONS: { value: AmountUnit; label: string }[] = [
   { value: 'group', label: 'Cả nhóm' },
 ];
 
-export function AmountInput({ id, value, unit, onValueChange, onUnitChange, large, placeholder = '0' }: AmountInputProps) {
+export function AmountInput({ id, value, unit, onValueChange, onUnitChange, fixedUnit, groupLabel, large, placeholder = '0' }: AmountInputProps) {
+  const options = groupLabel ? UNIT_OPTIONS.map((o) => (o.value === 'group' ? { ...o, label: groupLabel } : o)) : UNIT_OPTIONS;
   return (
     <div className={styles.row}>
       <Input
@@ -21,7 +22,11 @@ export function AmountInput({ id, value, unit, onValueChange, onUnitChange, larg
         value={formatMoneyInput(value)}
         onChange={(e) => onValueChange(parseMoney(e.target.value))}
       />
-      <SegmentedControl options={UNIT_OPTIONS} value={unit} onChange={onUnitChange} ariaLabel="Cách tính chi phí" />
+      {fixedUnit || !onUnitChange ? (
+        <span className={styles.fixedUnit}>{options.find((o) => o.value === unit)?.label}</span>
+      ) : (
+        <SegmentedControl options={options} value={unit} onChange={onUnitChange} ariaLabel="Cách tính chi phí" />
+      )}
     </div>
   );
 }

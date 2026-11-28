@@ -5,7 +5,7 @@ import { SEED_SCHEDULE_VERSION } from '@/core/data/seed.data';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { DayNumber } from '../schedule.type';
-import { TRIP_DAYS, blocksOfDay, isExplore, mainBlocks, sumPerPerson, sumRangePerPerson } from '../utils/schedule.utils';
+import { TRIP_DAYS, blocksOfDay, isExplore, mainBlocks, sumPerPerson, sumRangeForMode } from '../utils/schedule.utils';
 import { useTripMode } from './useTripMode.hook';
 
 export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
@@ -15,9 +15,11 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
 
   const { mode, setMode, isExplore: exploring } = useTripMode();
   const allDayBlocks = useMemo(() => blocksOfDay(state.schedule, day), [state.schedule, day]);
-  /** Thư giãn: chỉ lịch chính · Khám phá: lịch chính + lịch phụ check-in */
+  /** Thư giãn: chỉ lịch chính · Khám phá: lịch chính + lịch phụ khám phá */
   const dayBlocks = useMemo(() => (exploring ? allDayBlocks : mainBlocks(allDayBlocks)), [allDayBlocks, exploring]);
   const remaining = useMemo(() => dayBlocks.filter((b) => !state.completions[b.id]), [dayBlocks, state.completions]);
+  /** Danh sách hiển thị luôn có mốc khám phá; ở Thư giãn chỉ thu gọn lại để đổi chế độ không bị giật */
+  const listBlocks = useMemo(() => allDayBlocks.filter((b) => !state.completions[b.id]), [allDayBlocks, state.completions]);
   const pendingIds = useMemo(() => new Set(state.pendingCompletions.map((p) => p.blockId)), [state.pendingCompletions]);
 
   const dayMeta = TRIP_DAYS.find((d) => d.value === day) ?? TRIP_DAYS[0];
@@ -36,12 +38,15 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
     days: TRIP_DAYS,
     memberCount,
     remaining,
+    listBlocks,
+    exploring,
     doneCount: dayBlocks.length - remaining.length,
     pendingIds,
     pendingCompletionCount: state.pendingCompletions.length,
     dayEstimatePerPerson: sumPerPerson(dayBlocks, memberCount),
-    dayRangePerPerson: sumRangePerPerson(dayBlocks, memberCount),
-    tripRangePerPerson: sumRangePerPerson(state.schedule, memberCount),
+    /** Dự tính theo chế độ đang xem */
+    dayRangePerPerson: sumRangeForMode(dayBlocks, memberCount, exploring),
+    tripRangePerPerson: sumRangeForMode(state.schedule, memberCount, exploring),
     tripEstimatePerPerson: sumPerPerson(state.schedule, memberCount),
     fundBalance: state.fund.balance,
     versionNumber: currentVersionNumber(state.versions),

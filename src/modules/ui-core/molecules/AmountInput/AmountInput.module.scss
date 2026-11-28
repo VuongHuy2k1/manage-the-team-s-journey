@@ -7,3 +7,5 @@
 
   > :first-child { flex: 1; }
 }
+
+.fixedUnit { flex: none; align-self: center; font-size: 13px; font-weight: 600; color: $muted; white-space: nowrap; }

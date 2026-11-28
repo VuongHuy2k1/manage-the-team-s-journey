@@ -7,4 +7,6 @@ export interface Announcement {
   createdAt: string;
   /** Ghim lên đầu, đánh dấu quan trọng */
   important?: boolean;
+  /** Gửi riêng cho những thành viên này; không có = cả nhóm */
+  recipients?: string[];
 }

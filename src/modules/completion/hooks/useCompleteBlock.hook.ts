@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { useIsLeader } from '@/modules/member/hooks/useIsLeader.hook';
-import { confirmCompletion, requestCompletion } from '@/core/store/trip.actions';
+import { confirmCompletion, requestCompletion, setPayerQr } from '@/core/store/trip.actions';
+import { readImageAsDataUrl } from '@/core/utils/image.utils';
 import type { Block } from '@/modules/schedule/schedule.type';
-import { estimateGroup, estimatePerPerson } from '@/modules/schedule/utils/schedule.utils';
+import { estimateGroup, estimatePerPerson, isExplore, rangePerPerson } from '@/modules/schedule/utils/schedule.utils';
 import type { AmountUnit } from '@/modules/ui-core';
 import type { PayMethod } from '../completion.type';
 import { variance } from '../utils/variance.utils';
@@ -19,6 +20,17 @@ export function useCompleteBlock(block: Block | null) {
   const [unit, setUnit] = useState<AmountUnit>('group');
   const [payMethod, setPayMethod] = useState<PayMethod>('fund');
   const [paidBy, setPaidBy] = useState(state.currentMemberId);
+  const [exploreAmount, setExploreAmount] = useState(0);
+  const [exploreUnit, setExploreUnit] = useState<AmountUnit>('person');
+  const [explorePaidBy, setExplorePaidBy] = useState(state.currentMemberId);
+  const [exploreMembers, setExploreMembers] = useState<string[]>([]);
+  const [explorePayMode, setExplorePayMode] = useState<'advance' | 'self'>('advance');
+  const headcount = Math.max(1, exploreMembers.length);
+  /** Nhập tổng thì chia đều cho số người đi */
+  const explorePerPerson = exploreUnit === 'person' ? exploreAmount : Math.round(exploreAmount / headcount);
+  const exploreTotal = exploreUnit === 'group' ? exploreAmount : exploreAmount * headcount;
+  const explore = block ? isExplore(block) : false;
+  const exploreRange = block && explore ? rangePerPerson(block, n) : null;
 
   // Mỗi lần mở cho một mốc mới: điền sẵn số dự tính cả nhóm
   useEffect(() => {
@@ -27,6 +39,11 @@ export function useCompleteBlock(block: Block | null) {
     setUnit('group');
     setPayMethod('fund');
     setPaidBy(state.currentMemberId);
+    setExploreAmount(isExplore(block) ? rangePerPerson(block, n)?.[1] ?? 0 : 0);
+    setExploreUnit('person');
+    setExplorePaidBy(state.currentMemberId);
+    setExploreMembers([state.currentMemberId]);
+    setExplorePayMode('advance');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [block?.id]);
 
@@ -63,13 +80,46 @@ export function useCompleteBlock(block: Block | null) {
     paidBy,
     setPaidBy,
     pending,
+    explore,
+    exploreRange,
+    exploreAmount,
+    setExploreAmount,
+    exploreUnit,
+    setExploreUnit,
+    explorePerPerson,
+    exploreTotal,
+    explorePaidBy,
+    /** Chọn người trả: tự thêm người đó vào danh sách người đi */
+    setExplorePaidBy: (id: string) => {
+      setExplorePaidBy(id);
+      setExploreMembers((cur) => (cur.includes(id) ? cur : [...cur, id]));
+    },
+    exploreMembers,
+    explorePayMode,
+    setExplorePayMode,
+    /** Bật / tắt một người đi; không bỏ được người trả */
+    toggleExploreMember: (id: string) =>
+      setExploreMembers((cur) =>
+        cur.includes(id) ? (explorePayMode === 'advance' && id === explorePaidBy ? cur : cur.filter((x) => x !== id)) : [...cur, id],
+      ),
+    exploreHeadcount: exploreMembers.length,
+    /** Những người còn lại chuyển cho người trả */
+    exploreOwedTotal: explorePerPerson * Math.max(0, exploreMembers.length - 1),
+    payerQr: state.fund.payerQrs?.[explorePaidBy] ?? null,
+    /** Ai đã có QR đã lưu */
+    hasQr: (id: string) => Boolean(state.fund.payerQrs?.[id]),
+    uploadPayerQr: async (file: File) => setPayerQr(explorePaidBy, await readImageAsDataUrl(file, 500)),
     ...derived,
     confirm: () => {
       if (!block || !isLeader) return Promise.resolve(false);
       return confirmCompletion(block.id, {
-        actualTotal: derived.actualTotal,
-        payMethod,
-        paidBy: payMethod === 'advance' ? paidBy : undefined,
+        actualTotal: explore ? 0 : derived.actualTotal,
+        payMethod: explore ? 'self' : payMethod,
+        paidBy: !explore && payMethod === 'advance' ? paidBy : undefined,
+        explorePerPerson: explore ? explorePerPerson : undefined,
+        explorePaidBy: explore ? explorePaidBy : undefined,
+        exploreMembers: explore ? exploreMembers : undefined,
+        explorePayMode: explore ? explorePayMode : undefined,
       });
     },
     request: () => block && requestCompletion(block.id, state.currentMemberId),

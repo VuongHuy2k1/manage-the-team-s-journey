@@ -40,7 +40,7 @@ export function sortBlocks(blocks: Block[]): Block[] {
   );
 }
 
-/** Lịch chính, bỏ các mốc phụ của nhóm check-in */
+/** Lịch chính, bỏ các mốc phụ của nhóm khám phá */
 export function mainBlocks(blocks: Block[]): Block[] {
   return blocks.filter((b) => !isExplore(b));
 }
@@ -83,7 +83,7 @@ function perPersonOf(est: Estimate, value: number, memberCount: number): number 
 
 /**
  * Dự tính mỗi người (mức cao), null nếu chưa có giá.
- * Mốc của nhóm check-in là tự túc nên không tính vào dự tính / quỹ chung.
+ * Mốc của nhóm khám phá là tự túc nên không tính vào dự tính / quỹ chung.
  */
 export function estimatePerPerson(block: Block, memberCount: number): number | null {
   if (!block.estimate || isExplore(block)) return null;
@@ -96,7 +96,7 @@ export function estimateGroup(block: Block, memberCount: number): number | null 
   return groupOf(block.estimate, block.estimate.amount, memberCount);
 }
 
-/** Khoảng giá mỗi người [thấp, cao], tính cả mốc check-in */
+/** Khoảng giá mỗi người [thấp, cao], tính cả mốc khám phá */
 export function rangePerPerson(block: Block, memberCount: number): [number, number] | null {
   const est = block.estimate;
   if (!est) return null;
@@ -119,6 +119,24 @@ export function sumRangePerPerson(blocks: Block[], memberCount: number): [number
     },
     [0, 0],
   );
+}
+
+/**
+ * Dự tính mỗi người theo chế độ:
+ * Thư giãn = lịch chính; Khám phá = lịch chính + các điểm khám phá (tự trả).
+ */
+export function sumRangeForMode(blocks: Block[], memberCount: number, explore: boolean): [number, number] {
+  const main = sumRangePerPerson(blocks, memberCount);
+  if (!explore) return main;
+  return blocks.filter(isExplore).reduce<[number, number]>((acc, b) => {
+    const r = rangePerPerson(b, memberCount);
+    return r ? [acc[0] + r[0], acc[1] + r[1]] : acc;
+  }, main);
+}
+
+/** Nhãn ngắn cho biết con số dự tính đang tính phần nào */
+export function modeScopeLabel(explore: boolean): string {
+  return explore ? 'gồm khám phá' : 'lịch chính';
 }
 
 export function rangeText([lo, hi]: [number, number]): string {
