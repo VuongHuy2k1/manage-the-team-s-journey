@@ -4,6 +4,8 @@ export interface AppHeaderProps {
   title: string;
   /** Dòng chữ nhỏ phía trên tiêu đề */
   eyebrow?: string;
+  /** Giữ dòng phụ cao cố định N dòng (chữ dài thì cắt …) để nội dung thay đổi không làm giật bố cục */
+  eyebrowLines?: number;
   /** brand: nền xanh thương hiệu · plain: nền trắng, dùng cho màn phụ */
   variant?: 'brand' | 'plain';
   /** Có thì hiện nút quay lại */

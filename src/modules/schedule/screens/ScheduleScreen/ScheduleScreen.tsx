@@ -31,6 +31,7 @@ export function ScheduleScreen() {
           eyebrow={[trip.subtitle, `${s.memberCount} người`, `Dự tính ${modeScopeLabel(s.mode === 'explore')} ${rangeText(s.tripRangePerPerson)} / người`, `Quỹ còn ${formatK(s.fundBalance)}`]
             .filter(Boolean)
             .join(' · ')}
+          eyebrowLines={2}
           title={trip.name}
           titleAction={<TripTitleEdit />}
           aside={

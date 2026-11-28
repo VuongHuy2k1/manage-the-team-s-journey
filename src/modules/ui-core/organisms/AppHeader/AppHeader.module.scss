@@ -45,3 +45,12 @@
 .brand .top + .sub { margin-top: -8px; }
 .sub { position: relative; margin: 0; font-size: 13px; line-height: 1.4; color: $on-header-soft; }
 .decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+/* Dòng phụ cao cố định N dòng: luôn giữ đủ chỗ, dài quá thì cắt … */
+.subFixed {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--sub-lines);
+  overflow: hidden;
+  height: calc(var(--sub-lines) * 1.4em);
+}

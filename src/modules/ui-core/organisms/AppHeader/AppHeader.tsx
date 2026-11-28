@@ -1,5 +1,7 @@
 'use client';
 
+import type React from 'react';
+
 import Link from 'next/link';
 import type { MouseEvent } from 'react';
 import { isUiLocked } from '../../utils/uiLock.utils';
@@ -13,7 +15,7 @@ import { cx } from '../../utils/classNames.utils';
 import styles from './AppHeader.module.scss';
 import type { AppHeaderProps } from './AppHeader.type';
 
-export function AppHeader({ title, eyebrow, variant = 'brand', backHref, aside, children, decorated = false, titleAction }: AppHeaderProps) {
+export function AppHeader({ title, eyebrow, eyebrowLines, variant = 'brand', backHref, aside, children, decorated = false, titleAction }: AppHeaderProps) {
   return (
     <header className={cx(styles.header, styles[variant])}>
       {decorated && (
@@ -45,7 +47,14 @@ export function AppHeader({ title, eyebrow, variant = 'brand', backHref, aside, 
         </div>
         {aside && <div className={styles.aside}>{aside}</div>}
       </div>
-      {eyebrow && variant === 'brand' && <p className={styles.sub}>{eyebrow}</p>}
+      {eyebrow && variant === 'brand' && (
+        <p
+          className={cx(styles.sub, Boolean(eyebrowLines) && styles.subFixed)}
+          style={eyebrowLines ? ({ '--sub-lines': eyebrowLines } as React.CSSProperties) : undefined}
+        >
+          {eyebrow}
+        </p>
+      )}
       {children && <div className={styles.bottom}>{children}</div>}
     </header>
   );
