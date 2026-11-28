@@ -6,6 +6,7 @@ import type { Change, VoteValue } from '@/modules/proposal/proposal.type';
 import { diffSchedules } from '@/modules/proposal/utils/diff.utils';
 import { applyChanges, currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { Block, Estimate } from '@/modules/schedule/schedule.type';
+import { SEED_SCHEDULE, SEED_SCHEDULE_VERSION } from '../data/seed.data';
 import { getFirebase } from '../firebase/firebase.client';
 import { PATHS } from '../firebase/firebase.paths';
 import { createId, nowISO } from '../utils/id.utils';
@@ -480,6 +481,8 @@ export interface ResetOptions {
   spending: boolean;
   /** Bỏ tick đã nộp ở mọi lần thu, đưa số dư quỹ về 0 */
   fund: boolean;
+  /** Thay lịch hiện tại bằng lịch mẫu mới (Nhóm nghỉ & Nhóm check-in), bỏ các đánh dấu hoàn thành cũ */
+  schedule?: boolean;
 }
 
 export function resetTripData(options: ResetOptions) {
@@ -487,6 +490,29 @@ export function resetTripData(options: ResetOptions) {
     if (!isLeader(s)) return s;
     const at = nowISO();
     let next: TripState = { ...s };
+    if (options.schedule) {
+      // Mã mốc mới trùng mã cũ, nên phải bỏ hoàn thành cũ để không đánh dấu nhầm
+      next = {
+        ...next,
+        schedule: SEED_SCHEDULE,
+        scheduleSeed: SEED_SCHEDULE_VERSION,
+        completions: {},
+        pendingCompletions: [],
+        versions: [
+          ...next.versions,
+          {
+            number: currentVersionNumber(next.versions) + 1,
+            type: 'edit',
+            at,
+            title: 'Nạp lịch Nhóm nghỉ & Nhóm check-in',
+            proposedBy: s.currentMemberId,
+            decidedBy: s.currentMemberId,
+            changes: diffSchedules(s.schedule, SEED_SCHEDULE, s.members.length),
+            schedule: SEED_SCHEDULE,
+          },
+        ],
+      };
+    }
     if (options.history) {
       next = {
         ...next,
@@ -500,7 +526,7 @@ export function resetTripData(options: ResetOptions) {
             proposedBy: s.currentMemberId,
             decidedBy: s.currentMemberId,
             changes: [],
-            schedule: s.schedule,
+            schedule: next.schedule,
           },
         ],
       };
@@ -534,4 +560,33 @@ export function updateTripInfo(info: { name: string; subtitle: string }) {
     if (!isLeader(s) || !name) return s;
     return { ...s, info: { name, subtitle: info.subtitle.trim().slice(0, 80) } };
   });
+}
+
+/** Nhóm trưởng nạp lịch Nhóm nghỉ & Nhóm check-in thay cho lịch hiện tại (giữ lịch sử, quỹ, chi tiêu) */
+export function loadNewSchedule() {
+  return resetTripData({ schedule: true, history: false, ledger: false, spending: false, fund: false });
+}
+
+/* ---------- Thông báo của nhóm trưởng ---------- */
+
+/** Giữ tối đa chừng này thông báo để document không phình to */
+const ANNOUNCEMENT_LIMIT = 50;
+
+export function postAnnouncement(input: { title: string; body: string; important?: boolean }) {
+  return update((s) => {
+    if (!isLeader(s)) return s;
+    const item = {
+      id: createId('an'),
+      title: input.title.trim(),
+      body: input.body.trim(),
+      createdBy: s.currentMemberId,
+      createdAt: nowISO(),
+      important: input.important || undefined,
+    };
+    return { ...s, announcements: [item, ...(s.announcements ?? [])].slice(0, ANNOUNCEMENT_LIMIT) };
+  });
+}
+
+export function deleteAnnouncement(id: string) {
+  return update((s) => (isLeader(s) ? { ...s, announcements: (s.announcements ?? []).filter((a) => a.id !== id) } : s));
 }

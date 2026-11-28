@@ -16,3 +16,6 @@
 .onBrand { background: rgba(255, 255, 255, 0.16); color: $on-primary; }
 .onLight { background: $line-soft; color: $ink; }
 .name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wrap { display: inline-flex; align-items: center; gap: 6px; }
+.compact { padding: 4px; min-height: 36px; }

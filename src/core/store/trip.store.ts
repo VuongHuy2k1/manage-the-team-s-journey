@@ -1,6 +1,7 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { lockUi } from '@/modules/ui-core/utils/uiLock.utils';
 import { collection, doc, onSnapshot, runTransaction, serverTimestamp, setDoc, type Unsubscribe } from 'firebase/firestore';
+import type { Announcement } from '@/modules/announcement/announcement.type';
 import type { Completion, PendingCompletion } from '@/modules/completion/completion.type';
 import type { Fund } from '@/modules/fund/fund.type';
 import type { Member } from '@/modules/member/member.type';
@@ -36,12 +37,16 @@ export interface TripState {
   fund: Fund;
   /** Chưa sửa lần nào thì dùng giá trị mặc định trong trip.config */
   info?: TripInfo;
+  /** Bản lịch mẫu đã nạp (SEED_SCHEDULE_VERSION), chưa nạp thì không có */
+  scheduleSeed?: number;
+  /** Thông báo của nhóm trưởng, mới nhất ở đầu */
+  announcements?: Announcement[];
 }
 
 /** Phần dữ liệu chung lưu ở document trips/{tripId} */
-export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info'>;
+export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info' | 'scheduleSeed' | 'announcements'>;
 
-const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info'];
+const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info', 'scheduleSeed', 'announcements'];
 
 export interface SyncMeta {
   configured: boolean;

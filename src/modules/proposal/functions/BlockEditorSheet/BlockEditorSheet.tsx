@@ -16,7 +16,7 @@ import {
   SegmentedControl,
   splitPerPerson,
 } from '@/modules/ui-core';
-import { COST_TYPE_OPTIONS, useBlockForm } from '../../hooks/useBlockForm.hook';
+import { COST_TYPE_OPTIONS, TRACK_OPTIONS, useBlockForm } from '../../hooks/useBlockForm.hook';
 import styles from './BlockEditorSheet.module.scss';
 import type { BlockEditorSheetProps } from './BlockEditorSheet.type';
 
@@ -30,7 +30,7 @@ export function BlockEditorSheet({ open, block, defaultDay, memberCount, onClose
 
   const time = f.time.padStart(5, '0');
   const clash = /^\d{2}:\d{2}$/.test(time)
-    ? existing.find((b) => b.day === f.day && b.time === time && b.id !== block?.id)
+    ? existing.find((b) => b.day === f.day && b.time === time && b.id !== block?.id && (b.track ?? 'main') === f.track)
     : undefined;
 
   useEffect(() => {
@@ -106,6 +106,10 @@ export function BlockEditorSheet({ open, block, defaultDay, memberCount, onClose
           </span>
         </div>
       )}
+
+      <FormField label="Thuộc lịch" hint="Nhóm check-in: chỉ hiện ở chế độ Khám phá, đi trong lúc nhóm nghỉ">
+        <SegmentedControl options={TRACK_OPTIONS} value={f.track} onChange={set.setTrack} ariaLabel="Thuộc lịch" variant="track" />
+      </FormField>
 
       <FormField label="Loại">
         <SegmentedControl options={CATEGORY_OPTIONS} value={f.category} onChange={(v) => set.setCategory(v as Category)} ariaLabel="Loại mốc" wrap />

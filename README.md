@@ -31,16 +31,16 @@ File `.env.local` chứa cấu hình Firebase (xem `.env.example`). File này kh
 
 ## Vào web và phân quyền
 
-- Màn `/vao`: chọn **Thành viên** hoặc **Nhóm trưởng** → **Tiếp tục với Google**.
+- Màn `/enter`: chọn **Thành viên** hoặc **Nhóm trưởng** → **Tiếp tục với Google**.
 - Lần đầu: tạo hồ sơ (tên hiển thị + ảnh, điền sẵn từ Google).
 - Chọn Nhóm trưởng: nhập mã 6 số. Mã được **Firestore rules kiểm tra trên server** (so với `secrets/leader`), chỉ cần nhập một lần. Có thể có nhiều nhóm trưởng.
 - Người đầu tiên vào với quyền nhóm trưởng sẽ tự tạo lịch trình ban đầu cho cả nhóm.
-- Nhóm trưởng được: duyệt / từ chối đổi lịch, khôi phục phiên bản, xác nhận hoàn thành và nhập chi phí thực tế, sửa quỹ, đổi QR MoMo, **xoá / khôi phục thành viên** (`/thanh-vien`). Người bị xoá không vào lại được cho đến khi được khôi phục.
-- Trang **Tài khoản của tôi** (`/tai-khoan`): đổi tên, ảnh đại diện, xem thành viên, đăng xuất.
+- Nhóm trưởng được: duyệt / từ chối đổi lịch, khôi phục phiên bản, xác nhận hoàn thành và nhập chi phí thực tế, sửa quỹ, đổi QR MoMo, **xoá / khôi phục thành viên** (`/members`). Người bị xoá không vào lại được cho đến khi được khôi phục.
+- Trang **Tài khoản của tôi** (`/account`): đổi tên, ảnh đại diện, xem thành viên, đăng xuất.
 
 Lưu ý: Google chặn đăng nhập trong trình duyệt của Zalo/Messenger. App tự nhận ra và hướng dẫn mở bằng Chrome/Safari.
 
-## Chia sẻ vị trí (`/vi-tri`)
+## Chia sẻ vị trí (`/location`)
 
 Bật chia sẻ → cả nhóm thấy vị trí trên bản đồ (OpenStreetMap), khoảng cách và nút chỉ đường Google Maps tới từng người. Vị trí gửi lên khi di chuyển trên 30 m hoặc mỗi 90 giây, **chỉ khi web đang mở** (trình duyệt không cho chạy nền) và chỉ trên `https` hoặc `localhost`.
 
@@ -48,15 +48,15 @@ Bật chia sẻ → cả nhóm thấy vị trí trên bản đồ (OpenStreetMap
 
 | Route | Màn | Module |
 |---|---|---|
-| `/vao` | Chọn vai trò, đăng nhập Google, tạo hồ sơ, mã nhóm trưởng | `account` |
-| `/tai-khoan` | Tài khoản của tôi | `account` |
-| `/thanh-vien` | Thành viên, nhóm trưởng xoá / khôi phục | `member` |
-| `/lich-trinh` | Lịch chính thức, chỉ đường, tick hoàn thành | `schedule` |
-| `/ban-nhap`, `/so-sanh` | Bản nháp kéo thả, so sánh, gửi yêu cầu | `proposal` |
-| `/yeu-cau`, `/lich-su` | Bình chọn, duyệt, lịch sử phiên bản | `proposal` |
-| `/da-xong` | Thực tế so với dự tính | `completion` |
-| `/vi-tri` | Chia sẻ vị trí, bản đồ cả nhóm | `location` |
-| `/quy` | Quỹ MoMo, tổng kết, chia đầu người | `fund` |
+| `/enter` | Chọn vai trò, đăng nhập Google, tạo hồ sơ, mã nhóm trưởng | `account` |
+| `/account` | Tài khoản của tôi | `account` |
+| `/members` | Thành viên, nhóm trưởng xoá / khôi phục | `member` |
+| `/schedule` | Lịch chính thức, chỉ đường, tick hoàn thành | `schedule` |
+| `/draft`, `/compare` | Bản nháp kéo thả, so sánh, gửi yêu cầu | `proposal` |
+| `/requests`, `/history` | Bình chọn, duyệt, lịch sử phiên bản | `proposal` |
+| `/completed` | Thực tế so với dự tính | `completion` |
+| `/location` | Chia sẻ vị trí, bản đồ cả nhóm | `location` |
+| `/fund` | Quỹ MoMo, tổng kết, chia đầu người | `fund` |
 
 ## Cấu trúc thư mục
 

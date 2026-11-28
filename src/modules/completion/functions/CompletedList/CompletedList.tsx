@@ -6,6 +6,7 @@ import { Button, formatK } from '@/modules/ui-core';
 import { CompletedItem } from '../../components/CompletedItem/CompletedItem';
 import type { CompletedRow } from '../../hooks/useCompleted.hook';
 import { useCompleted } from '../../hooks/useCompleted.hook';
+import { fillText } from '@/modules/schedule/utils/schedule.utils';
 import styles from './CompletedList.module.scss';
 import type { CompletedListProps } from './CompletedList.type';
 
@@ -37,7 +38,7 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
           {group.rows.map((row) => (
             <CompletedItem
               key={row.block.id}
-              title={row.block.title}
+              title={fillText(row.block.title, data.memberCount)}
               meta={[row.block.time, payText(row)].filter(Boolean).join(' · ')}
               actualPerPerson={row.actualPerPerson}
               estimatePerPerson={row.estimatePerPerson}

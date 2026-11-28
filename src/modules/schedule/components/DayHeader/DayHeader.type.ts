@@ -1,5 +1,5 @@
 export interface DayHeaderProps {
   title: string;
-  /** Tổng dự tính mỗi người trong ngày */
-  totalPerPerson: number;
+  /** Dự tính mỗi người, dạng khoảng: "435–700k" */
+  totalText: string;
 }

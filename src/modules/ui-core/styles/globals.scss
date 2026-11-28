@@ -42,8 +42,56 @@
   --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
+  /* Lịch phụ nhóm check-in */
+  --c-explore: #0e8fd6;
+  --c-explore-soft: #e3f3fd;
+  --c-explore-ink: #0b5f8f;
+
   color-scheme: light;
 }
+
+/* ---------- Bảng màu theo chế độ đi chơi ---------- */
+
+/* Thư giãn: xanh rừng thông, nhịp chậm, dịu mắt */
+:root[data-mode='relax'] {
+  --c-primary: #2f6b57;
+  --c-primary-strong: #22503f;
+  --c-primary-soft: #e4f1ea;
+  --c-primary-ink: #24604c;
+  --c-accent: #b8572c;
+  --c-accent-soft: #fbefe6;
+  --c-accent-ink: #6e3112;
+  --c-bg: #f1f5f2;
+  --c-line: #dfe7e1;
+  --c-line-soft: #eef3ef;
+  --c-on-primary-soft: #cfe6da;
+  --c-focus: #e0a458;
+  --c-scrim: rgba(18, 40, 32, 0.55);
+}
+
+/* Khám phá: xanh da trời, tươi mà không chói */
+:root[data-mode='explore'] {
+  --c-primary: #1f6fb2;
+  --c-primary-strong: #175a93;
+  --c-primary-soft: #e6f2fb;
+  --c-primary-ink: #175f9e;
+  --c-accent: #d98a1c;
+  --c-accent-soft: #fdf3e2;
+  --c-accent-ink: #6b4508;
+  --c-bg: #f2f7fb;
+  --c-line: #dbe7f1;
+  --c-line-soft: #edf4fa;
+  --c-on-primary-soft: #cde3f5;
+  --c-focus: #38a3e8;
+  --c-scrim: rgba(12, 36, 60, 0.55);
+  /* Lịch check-in: xanh trời nhạt hơn để tách khỏi lịch chính */
+  --c-explore: #0e8fd6;
+  --c-explore-soft: #e3f3fd;
+  --c-explore-ink: #0b5f8f;
+}
+
+/* Đổi chế độ thì màu chuyển mượt */
+body { transition: background-color 0.3s ease; }
 
 *,
 *::before,

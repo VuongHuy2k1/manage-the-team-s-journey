@@ -3,3 +3,22 @@
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .empty { margin: 0; padding: 20px 16px; text-align: center; color: $muted; background: $surface; border: 1px dashed $subtle; border-radius: $radius-lg; }
 .navBtn { color: $primary; background: $primary-soft; width: 36px; min-height: 36px; border-radius: 10px; margin-right: 4px; }
+
+/* Lịch phụ thụt vào, có đường nối với mốc chính phía trên */
+.subItem {
+  position: relative;
+  margin-left: 22px;
+  margin-top: -2px;
+  &::before {
+    content: '';
+    position: absolute;
+    left: -13px;
+    top: -10px;
+    width: 10px;
+    height: calc(50% + 10px);
+    border-left: 2px solid color-mix(in srgb, var(--c-explore) 45%, transparent);
+    border-bottom: 2px solid color-mix(in srgb, var(--c-explore) 45%, transparent);
+    border-bottom-left-radius: 8px;
+  }
+  .navBtn { width: 32px; min-height: 32px; color: var(--c-explore-ink); background: var(--c-explore-soft); }
+}

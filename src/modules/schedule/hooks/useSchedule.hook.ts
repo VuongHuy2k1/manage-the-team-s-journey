@@ -1,17 +1,22 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { SEED_SCHEDULE_VERSION } from '@/core/data/seed.data';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { DayNumber } from '../schedule.type';
-import { TRIP_DAYS, blocksOfDay, sumPerPerson } from '../utils/schedule.utils';
+import { TRIP_DAYS, blocksOfDay, isExplore, mainBlocks, sumPerPerson, sumRangePerPerson } from '../utils/schedule.utils';
+import { useTripMode } from './useTripMode.hook';
 
 export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
   const state = useTripState();
   const memberCount = state.members.length;
   const [day, setDay] = useState<Exclude<DayNumber, 0>>(initialDay);
 
-  const dayBlocks = useMemo(() => blocksOfDay(state.schedule, day), [state.schedule, day]);
+  const { mode, setMode, isExplore: exploring } = useTripMode();
+  const allDayBlocks = useMemo(() => blocksOfDay(state.schedule, day), [state.schedule, day]);
+  /** Thư giãn: chỉ lịch chính · Khám phá: lịch chính + lịch phụ check-in */
+  const dayBlocks = useMemo(() => (exploring ? allDayBlocks : mainBlocks(allDayBlocks)), [allDayBlocks, exploring]);
   const remaining = useMemo(() => dayBlocks.filter((b) => !state.completions[b.id]), [dayBlocks, state.completions]);
   const pendingIds = useMemo(() => new Set(state.pendingCompletions.map((p) => p.blockId)), [state.pendingCompletions]);
 
@@ -20,6 +25,11 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
   const hasDraft = Boolean(state.drafts[state.currentMemberId]);
 
   return {
+    mode,
+    setMode,
+    exploreCount: allDayBlocks.filter(isExplore).length,
+    /** Lịch trên Firebase cũ hơn lịch mẫu trong code: nhóm trưởng cần nạp lại */
+    needsNewSchedule: state.schedule.length > 0 && (state.scheduleSeed ?? 0) < SEED_SCHEDULE_VERSION,
     day,
     setDay,
     dayMeta,
@@ -30,6 +40,8 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
     pendingIds,
     pendingCompletionCount: state.pendingCompletions.length,
     dayEstimatePerPerson: sumPerPerson(dayBlocks, memberCount),
+    dayRangePerPerson: sumRangePerPerson(dayBlocks, memberCount),
+    tripRangePerPerson: sumRangePerPerson(state.schedule, memberCount),
     tripEstimatePerPerson: sumPerPerson(state.schedule, memberCount),
     fundBalance: state.fund.balance,
     versionNumber: currentVersionNumber(state.versions),

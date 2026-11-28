@@ -33,10 +33,18 @@ export function ResetDataScreen() {
         )}
 
         <p className={styles.note}>
-          Chọn những gì cần xoá. <b>Lịch trình hiện tại, khoản dự tính, thông tin MoMo và danh sách thành viên được giữ nguyên.</b> Không hoàn tác được.
+          Chọn những gì cần xoá. <b>Lịch trình hiện tại (trừ khi chọn nạp lịch mới), khoản dự tính, thông tin MoMo và danh sách thành viên được giữ nguyên.</b> Không hoàn tác được.
         </p>
 
         <div className={styles.options}>
+          <ResetOption
+            id="reset-schedule"
+            title="Nạp lịch mới: Nhóm nghỉ & Nhóm check-in"
+            description="Thay lịch hiện tại bằng lịch 3N2Đ có lịch phụ cho chế độ Khám phá. Bỏ các đánh dấu hoàn thành cũ; vẫn xem lại được lịch cũ trong Lịch sử."
+            count={r.counts.schedule}
+            checked={Boolean(r.options.schedule)}
+            onChange={(v) => r.toggle('schedule', v)}
+          />
           <ResetOption
             id="reset-history"
             title="Lịch sử thay đổi lịch trình"

@@ -1,4 +1,5 @@
 'use client';
+import { fillText } from '@/modules/schedule/utils/schedule.utils';
 
 import { memberName, RoleTag } from '@/modules/member';
 import { indexMembers } from '@/modules/member/utils/role.utils';
@@ -42,7 +43,7 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
       subtitle={
         <>
           {block.time && <span className={styles.mono}>{block.time} · </span>}
-          {block.title}
+          {fillText(block.title, c.memberCount)}
         </>
       }
       actions={

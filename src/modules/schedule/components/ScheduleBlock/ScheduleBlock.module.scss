@@ -42,3 +42,28 @@
 .address { font-size: 12px; color: $muted; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { font-size: 12px; font-weight: 600; color: $warn-ink; }
 .badge { flex: none; padding: 0 4px; }
+
+/* Lịch phụ nhóm check-in: nhỏ hơn, viền tím nét đứt để phân biệt với lịch chính */
+.sub {
+  padding: 7px 2px 7px 10px;
+  border: 1px dashed color-mix(in srgb, var(--c-explore) 55%, transparent);
+  background: color-mix(in srgb, var(--c-explore-soft) 70%, $surface);
+  box-shadow: none;
+  .time { font-size: 12px; color: var(--c-explore-ink); }
+  .title { font-size: 13px; font-weight: 600; }
+  .address { font-size: 11px; }
+  .cost { font-size: 11px; color: var(--c-explore-ink); }
+}
+.subTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: $radius-pill;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--c-explore);
+  color: #fff;
+  white-space: nowrap;
+}
+.subNote { font-size: 11px; color: var(--c-explore-ink); }

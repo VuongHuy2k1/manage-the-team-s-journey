@@ -10,14 +10,15 @@ import { getRounds } from '@/modules/fund/utils/fund.utils';
 export const RESET_CONFIRM_WORD = 'RESET';
 
 export function useResetData() {
-  const { versions, requests, completions, pendingCompletions, fund, currentMemberId } = useTripState();
+  const { schedule, versions, requests, completions, pendingCompletions, fund, currentMemberId } = useTripState();
   const isLeader = useIsLeader();
-  const [options, setOptions] = useState<ResetOptions>({ history: true, ledger: true, spending: true, fund: true });
+  const [options, setOptions] = useState<ResetOptions>({ schedule: false, history: true, ledger: true, spending: true, fund: true });
   const [confirmText, setConfirmText] = useState('');
   const [done, setDone] = useState(false);
 
   const paidTicks = getRounds(fund).reduce((s, r) => s + Object.values(r.payments).filter((p) => p.paid).length, 0);
   const counts = {
+    schedule: `Lịch hiện tại ${schedule.filter((b) => b.day > 0).length} mốc`,
     history: `${versions.length} phiên bản · ${requests.length} yêu cầu`,
     ledger: `${(fund.ledger ?? []).length} dòng`,
     spending: `${Object.keys(completions).length + pendingCompletions.length} hoàn thành · ${(fund.expenses ?? []).length} khoản chi`,

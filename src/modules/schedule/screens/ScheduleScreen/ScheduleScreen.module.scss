@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'mixins' as *;
 
 .headBottom { display: flex; flex-direction: column; gap: 10px; }
 .summary { margin: 0; font-size: 13px; color: $on-primary-soft; }
@@ -17,3 +18,75 @@
 .noticeWarn { @extend %notice; background: $accent-soft; color: $accent-ink; }
 .noticeAction { font-weight: 700; color: $warn-ink; }
 .noticeDone { @extend %notice; background: $success-soft; color: $success-ink; font-weight: 600; }
+
+.aside { display: flex; align-items: center; gap: 6px; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 2px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+%legendDot { display: inline-flex; align-items: center; gap: 6px; &::before { content: ''; width: 12px; height: 12px; border-radius: 4px; } }
+.legendMain { @extend %legendDot; color: $ink; &::before { background: $surface; border: 1.5px solid $primary; } }
+.legendSub { @extend %legendDot; color: var(--c-explore-ink); &::before { width: 10px; height: 10px; background: var(--c-explore-soft); border: 1.5px dashed var(--c-explore); } }
+.legendHint { margin-left: auto; font-weight: 400; color: $muted; }
+
+/* Thẻ gợi ý chế độ Khám phá */
+.modeHint {
+  @include reset-button;
+  @include focus-ring;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: $radius-md;
+  background: $surface;
+  border: 1px solid $line;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  @media (hover: hover) { &:hover { border-color: var(--c-explore); box-shadow: 0 6px 16px rgba(16, 24, 40, 0.08); } }
+}
+.modeHintIcon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-explore-soft);
+  color: var(--c-explore);
+}
+.modeHintText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  b { font-size: 13px; color: $ink; }
+  span { font-size: 12px; color: $muted; }
+}
+.modeHintAction {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--c-explore);
+  color: #fff;
+}
+
+.newSchedule {
+  @include reset-button;
+  @extend %notice;
+  width: 100%;
+  background: $primary-soft;
+  color: var(--c-primary-ink);
+  border: 1px solid $primary;
+}
+.newScheduleAction { flex: none; font-weight: 700; color: $on-primary; background: $primary; padding: 6px 12px; border-radius: $radius-pill; }

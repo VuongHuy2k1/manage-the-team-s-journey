@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { undoCompletion } from '@/core/store/trip.actions';
 import { ConfirmCompleteDialog } from '@/modules/completion';
 import { useIsLeader } from '@/modules/member';
-import { Button, TickButton, Toast, useToast } from '@/modules/ui-core';
+import { Button, TickButton, Toast, cx, useToast } from '@/modules/ui-core';
 import { ScheduleBlock } from '../../components/ScheduleBlock/ScheduleBlock';
 import { useDirections } from '../../hooks/useDirections.hook';
 import type { Block } from '../../schedule.type';
+import { isExplore } from '../../utils/schedule.utils';
+import { BlockDetailSheet } from '../BlockDetailSheet/BlockDetailSheet';
 import { DirectionsDialog } from '../DirectionsDialog/DirectionsDialog';
 import styles from './ScheduleList.module.scss';
 import type { ScheduleListProps } from './ScheduleList.type';
@@ -16,6 +18,7 @@ export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListPr
   const directions = useDirections();
   const isLeader = useIsLeader();
   const [completing, setCompleting] = useState<Block | null>(null);
+  const [detail, setDetail] = useState<Block | null>(null);
   const { toast, show } = useToast();
 
   if (blocks.length === 0) {
@@ -28,10 +31,11 @@ export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListPr
         {blocks.map((block) => {
           const pending = pendingIds.has(block.id);
           return (
-            <li key={block.id}>
+            <li key={block.id} className={cx(isExplore(block) && styles.subItem)}>
               <ScheduleBlock
                 block={block}
                 memberCount={memberCount}
+                onSelect={() => setDetail(block)}
                 status={pending ? (isLeader ? 'Có người báo xong · chờ bạn xác nhận' : 'Chờ nhóm trưởng xác nhận') : undefined}
                 trailing={
                   <>
@@ -45,6 +49,15 @@ export function ScheduleList({ blocks, memberCount, pendingIds }: ScheduleListPr
         })}
       </ul>
 
+      <BlockDetailSheet
+        block={detail}
+        dayBlocks={blocks}
+        memberCount={memberCount}
+        pending={detail ? pendingIds.has(detail.id) : false}
+        onClose={() => setDetail(null)}
+        onDirections={(b) => { setDetail(null); directions.open(b); }}
+        onComplete={(b) => { setDetail(null); setCompleting(b); }}
+      />
       <DirectionsDialog block={directions.target} url={directions.url} onClose={directions.close} />
       <ConfirmCompleteDialog
         block={completing}

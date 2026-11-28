@@ -9,4 +9,5 @@ export { useDirections } from './hooks/useDirections.hook';
 export { useSchedule } from './hooks/useSchedule.hook';
 export * from './utils/schedule.utils';
 export * from './utils/maps.utils';
-export type { Block, Category, CostUnit, DayNumber, Estimate } from './schedule.type';
+export type { Block, Category, CostUnit, DayNumber, Estimate, Track, TripMode } from './schedule.type';
+export { useTripMode } from './hooks/useTripMode.hook';

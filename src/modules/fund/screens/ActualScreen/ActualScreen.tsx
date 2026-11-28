@@ -3,7 +3,7 @@
 import { ROUTES } from '@/core/config/routes.config';
 import { formatWhen } from '@/core/utils/time.utils';
 import { memberName } from '@/modules/member/utils/role.utils';
-import { dayLabel } from '@/modules/schedule/utils/schedule.utils';
+import { dayLabel, fillText } from '@/modules/schedule/utils/schedule.utils';
 import { AppHeader, Button, DiffTag, MoneyText, StatRow, formatK } from '@/modules/ui-core';
 import { ActualRow } from '../../components/ActualRow/ActualRow';
 import { PayerRow } from '../../components/PayerRow/PayerRow';
@@ -102,7 +102,7 @@ export function ActualScreen() {
                   {d.rows.map((r) => (
                     <li key={r.block.id}>
                       <ActualRow
-                        title={r.block.title}
+                        title={fillText(r.block.title, a.memberCount)}
                         meta={[r.block.time, payText(r.completion.payMethod, r.completion.paidBy)].filter(Boolean).join(' · ')}
                         actual={r.completion.actualTotal}
                         perPerson={per(r.completion.actualTotal)}

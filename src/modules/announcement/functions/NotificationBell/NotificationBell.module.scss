@@ -1,0 +1,81 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.bell {
+  @include focus-ring;
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  &:active { transform: scale(0.92); }
+}
+/* Nền trắng đặc, chuông màu chủ đạo: nổi hẳn trên thanh đầu */
+.onBrand { background: #fff; color: $primary; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); }
+.onLight { background: $primary-soft; color: $primary; }
+
+/* Có thông báo chưa đọc: nền vàng, vòng sáng lan ra như sóng */
+.hasUnread {
+  background: linear-gradient(145deg, #ffd65c, #ffb020);
+  color: #5c3a00;
+  box-shadow: 0 3px 12px rgba(255, 176, 32, 0.55);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid #ffc93c;
+    animation: pulse 1.8s ease-out infinite;
+    pointer-events: none;
+  }
+}
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Còn thông báo chưa đọc: chuông lắc nhẹ liên tục; đọc hết thì class này mất nên ngừng rung */
+.icon { display: flex; transform-origin: 50% 4px; }
+.hasUnread .icon { animation: ring 1.8s ease-in-out infinite; }
+@keyframes ring {
+  0%, 55%, 100% { transform: rotate(0); }
+  5% { transform: rotate(16deg); }
+  12% { transform: rotate(-14deg); }
+  19% { transform: rotate(11deg); }
+  26% { transform: rotate(-8deg); }
+  33% { transform: rotate(5deg); }
+  40% { transform: rotate(-3deg); }
+  47% { transform: rotate(1deg); }
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: $radius-pill;
+  background: $danger;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 19px;
+  text-align: center;
+  box-shadow: 0 0 0 2px $primary;
+  pointer-events: none;
+  animation: badge-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes badge-in { from { transform: scale(0); } to { transform: scale(1); } }
+.onLight .badge { box-shadow: 0 0 0 2px $surface; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hasUnread .icon { animation: ring 1.8s ease-in-out infinite !important; animation-duration: 1.8s !important; }
+  .hasUnread::after { animation: pulse 1.8s ease-out infinite !important; animation-duration: 1.8s !important; }
+}

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ROUTES } from '@/core/config/routes.config';
-import { dayLabel, estimateGroup, estimatePerPerson } from '@/modules/schedule/utils/schedule.utils';
+import { dayLabel, estimateGroup, estimatePerPerson, fillText } from '@/modules/schedule/utils/schedule.utils';
 import type { Block } from '@/modules/schedule/schedule.type';
 import { AppHeader, MoneyText } from '@/modules/ui-core';
 import { EstimateRow } from '../../components/EstimateRow/EstimateRow';
@@ -49,7 +49,7 @@ export function EstimateScreen() {
                 return (
                   <li key={b.id}>
                     <EstimateRow
-                      title={b.title}
+                      title={fillText(b.title, e.memberCount)}
                       meta={b.time || undefined}
                       total={estimateGroup(b, e.memberCount)}
                       perPerson={estimatePerPerson(b, e.memberCount)}
