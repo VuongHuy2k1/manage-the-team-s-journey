@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useMouseScroll } from '../../hooks/useMouseScroll.hook';
 import { cx } from '../../utils/classNames.utils';
 import styles from './DayTabs.module.scss';
 import type { DayTabsProps } from './DayTabs.type';
 
 export function DayTabs({ options, value, onChange, tone = 'onBrand', trailing }: DayTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  useMouseScroll(listRef);
   // Nhiều ngày thì hàng này cuộn ngang: luôn kéo ngày đang chọn vào tầm nhìn
   useEffect(() => {
     const list = listRef.current;

@@ -40,6 +40,7 @@ export type { TimelineItem } from './organisms/Timeline/Timeline.type';
 
 // Hooks & utils
 export { useDisclosure } from './hooks/useDisclosure.hook';
+export { useMouseScroll } from './hooks/useMouseScroll.hook';
 export { useUiLocked } from './hooks/useUiLocked.hook';
 export { isUiLocked, lockUi, withUiLock } from './utils/uiLock.utils';
 export { notify, type NotifyTone } from './utils/notify.utils';

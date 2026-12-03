@@ -16,7 +16,15 @@
 .heroTitle { font-size: 16px; font-weight: 800; }
 .heroText { margin: 2px 0 0; font-size: 13px; color: $on-primary-soft; }
 
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  /* Màn cảm ứng vuốt được nên ẩn thanh cuộn; máy có chuột thì hiện để biết còn mục phía sau */
+  @media (hover: none) { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+  @media (hover: hover) { scrollbar-width: thin; scrollbar-color: $subtle transparent; padding-bottom: 8px; }
+}
 .chip {
   @include reset-button;
   @include focus-ring;
