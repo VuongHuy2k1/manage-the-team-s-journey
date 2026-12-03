@@ -62,13 +62,16 @@
 .foot {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   padding-top: 10px;
   border-top: 1px solid $line-soft;
   font-size: 13px;
   color: $muted;
-  svg { color: $primary; }
+  svg { flex: none; color: $primary; }
 }
+/* Không bẻ chữ giữa cụm: hẹp quá thì cả cụm xuống dòng */
+.remaining, .scope { white-space: nowrap; }
 
 .checkin {
   margin: 0;

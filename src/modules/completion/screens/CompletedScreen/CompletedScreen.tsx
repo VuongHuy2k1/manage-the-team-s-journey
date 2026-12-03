@@ -18,7 +18,7 @@ export function CompletedScreen() {
   return (
     <>
       <AppHeader
-        title="Đã hoàn thành"
+        title="Đã xong"
         eyebrow={`${data.count} mục · ${data.mode === 'explore' ? 'gồm điểm khám phá' : 'lịch chính'} · tính mỗi người`}
         aside={<AccountMenu />}
       >

@@ -41,14 +41,16 @@ export interface TripState {
   days?: string[];
   /** Bản lịch mẫu đã nạp (SEED_SCHEDULE_VERSION), chưa nạp thì không có */
   scheduleSeed?: number;
+  /** Phiên bản web gần nhất đã báo cho cả nhóm */
+  notifiedVersion?: string;
   /** Thông báo của nhóm trưởng, mới nhất ở đầu */
   announcements?: Announcement[];
 }
 
 /** Phần dữ liệu chung lưu ở document trips/{tripId} */
-export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info' | 'days' | 'scheduleSeed' | 'announcements'>;
+export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info' | 'days' | 'scheduleSeed' | 'notifiedVersion' | 'announcements'>;
 
-const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info', 'days', 'scheduleSeed', 'announcements'];
+const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info', 'days', 'scheduleSeed', 'notifiedVersion', 'announcements'];
 
 export interface SyncMeta {
   configured: boolean;

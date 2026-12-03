@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-const KEY_PREFIX = 'dalat:guide:draft:';
+/** Đổi số trong khoá này thì hướng dẫn hiện lại cho mọi người (đã đổi ngày 03/12/2026) */
+const KEY_PREFIX = 'dalat:guide2:draft:';
 
 function read(key: string): boolean {
   try {

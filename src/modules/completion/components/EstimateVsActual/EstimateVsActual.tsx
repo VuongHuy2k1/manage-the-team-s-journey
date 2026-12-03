@@ -74,8 +74,7 @@ export function EstimateVsActual({ estimate, actual, remaining, count, checkinCo
       <div className={styles.foot}>
         <Icon name="calendar" size={14} />
         <span>Còn lại dự tính</span>
-        <MoneyText value={remaining} format="k" weight={700} />
-        <span>/ người</span>
+        <span className={styles.remaining}><MoneyText value={remaining} format="k" weight={700} /> / người</span>
         {scope && <span className={styles.scope}>{scope}</span>}
       </div>
     </section>

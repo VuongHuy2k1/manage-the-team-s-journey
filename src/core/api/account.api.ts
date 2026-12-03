@@ -5,6 +5,7 @@ import { colorForId } from '../data/seed.data';
 import { getFirebase } from '../firebase/firebase.client';
 import { PATHS } from '../firebase/firebase.paths';
 import { nowISO } from '../utils/id.utils';
+import { disablePush } from './push.api';
 
 /** Không để giao diện chờ mãi khi server không phản hồi */
 function withTimeout<T>(promise: Promise<T>, ms = 15000): Promise<T> {
@@ -51,7 +52,12 @@ export async function joinTrip(profile: { name: string; avatar: string | null })
 }
 
 export async function signOutAccount(): Promise<void> {
-  await signOut(fb().auth);
+  const { auth } = fb();
+  // Máy này không nhận thông báo của tài khoản cũ nữa; chậm hoặc lỗi thì vẫn đăng xuất
+  if (auth.currentUser) {
+    await Promise.race([disablePush(auth.currentUser.uid).catch(() => undefined), new Promise((r) => setTimeout(r, 2000))]);
+  }
+  await signOut(auth);
 }
 
 /** Nhận quyền nhóm trưởng: Firestore rules so mã với secrets/leader, sai mã sẽ bị từ chối */

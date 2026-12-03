@@ -16,7 +16,7 @@ export function HistoryScreen() {
 
   return (
     <>
-      <AppHeader title="Yêu cầu đổi lịch" aside={<AccountMenu />}>
+      <AppHeader title="Yêu cầu" aside={<AccountMenu />}>
         <nav className={styles.tabs} aria-label="Yêu cầu">
           <Link href={ROUTES.requests} className={styles.tab}>Chờ duyệt ({pending.length})</Link>
           <span className={styles.tabOn} aria-current="page">Lịch sử ({total})</span>

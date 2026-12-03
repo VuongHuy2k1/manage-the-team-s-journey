@@ -4,77 +4,86 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { Button, Icon, cx } from '@/modules/ui-core';
-import { RELEASES } from '../../data/releases';
-import { APP_VERSION, compareVersion } from '../../data/version';
+import { releasesSince, type ReleaseNote } from '../../data/releases';
+import { APP_VERSION } from '../../data/version';
 import styles from './WhatsNewDialog.module.scss';
 
-const key = (uid: string) => `dalat.seenVersion.${uid}`;
+/** Đổi tên khoá này thì mọi người thấy lại toàn bộ danh sách từ đầu (đã đổi ngày 03/12/2026) */
+const key = (uid: string) => `dalat.lastSeenRelease.${uid}`;
 
 /**
- * Lần đầu mở app sau khi có phiên bản mới: giới thiệu nhanh từng tính năng, bấm Tiếp để xem lần lượt.
+ * Giới thiệu mọi phiên bản ra từ sau lần cuối người này dùng app, mỗi phiên bản một trang, mới nhất trước.
  * Đã xem thì ghi nhớ trên máy, không hiện lại.
  */
 export function WhatsNewDialog() {
   const { currentMemberId: uid } = useTripState();
   const [step, setStep] = useState(0);
-  const [open, setOpen] = useState(false);
-  const release = RELEASES.find((r) => compareVersion(r.version, APP_VERSION) <= 0);
+  const [releases, setReleases] = useState<ReleaseNote[]>([]);
 
   useEffect(() => {
-    if (!uid || !release) return;
-    let seen = '';
+    if (!uid) return;
+    let seen: string | null;
     try {
-      seen = window.localStorage.getItem(key(uid)) ?? '';
+      seen = window.localStorage.getItem(key(uid));
     } catch {
       return;
     }
-    if (!seen || compareVersion(release.version, seen) > 0) {
+    const unseen = releasesSince(seen, APP_VERSION);
+    if (unseen.length === 0) return;
+    // Chờ màn hình tải xong mới hiện cho đỡ rối
+    const t = window.setTimeout(() => {
       setStep(0);
-      // Chờ màn hình tải xong mới hiện cho đỡ rối
-      const t = window.setTimeout(() => setOpen(true), 800);
-      return () => window.clearTimeout(t);
-    }
-  }, [uid, release]);
+      setReleases(unseen);
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [uid]);
 
-  if (!open || !release) return null;
-  const items = release.items;
-  const item = items[step];
-  const last = step === items.length - 1;
+  const release = releases[step];
+  if (!release) return null;
+  const last = step === releases.length - 1;
 
   const close = () => {
     try {
-      window.localStorage.setItem(key(uid), release.version);
+      window.localStorage.setItem(key(uid), releases[0].version);
     } catch {
       // bỏ qua
     }
-    setOpen(false);
+    setReleases([]);
   };
 
   return createPortal(
     <div className={styles.overlay} role="presentation">
       <div className={styles.box} role="dialog" aria-modal="true" aria-label={`Có gì mới trong phiên bản ${release.version}`}>
         <div className={styles.head}>
-          <span className={styles.badge}>Có gì mới · v{release.version}</span>
+          <span className={styles.badge}>Có gì mới · v{release.version} · {release.date.split('-').reverse().slice(0, 2).join('/')}</span>
           <button type="button" className={styles.skip} onClick={close}>Bỏ qua</button>
         </div>
         <h2 className={styles.title}>{release.title}</h2>
 
-        <div key={step} className={styles.card}>
-          <span className={styles.icon}><Icon name={item.icon} size={28} /></span>
-          <b className={styles.cardTitle}>{item.title}</b>
-          <p className={styles.cardText}>{item.text}</p>
-        </div>
-
-        <div className={styles.dots} aria-hidden>
-          {items.map((_, i) => (
-            <button key={i} type="button" tabIndex={-1} className={cx(styles.dot, i === step && styles.dotOn)} onClick={() => setStep(i)} />
+        <ul key={release.version} className={styles.items}>
+          {release.items.map((item) => (
+            <li key={item.title} className={styles.item}>
+              <span className={styles.icon}><Icon name={item.icon} size={18} /></span>
+              <span className={styles.itemText}>
+                <b>{item.title}</b>
+                <span>{item.text}</span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
+
+        {releases.length > 1 && (
+          <div className={styles.dots} aria-hidden>
+            {releases.map((r, i) => (
+              <button key={r.version} type="button" tabIndex={-1} className={cx(styles.dot, i === step && styles.dotOn)} onClick={() => setStep(i)} />
+            ))}
+          </div>
+        )}
 
         <div className={styles.actions}>
           {step > 0 && <Button size="lg" onClick={() => setStep(step - 1)}>Trước</Button>}
           <Button size="lg" variant="primary" block onClick={last ? close : () => setStep(step + 1)}>
-            {last ? 'Bắt đầu dùng' : `Tiếp (${step + 1}/${items.length})`}
+            {last ? 'Bắt đầu dùng' : `Tiếp (${step + 1}/${releases.length})`}
           </Button>
         </div>
       </div>

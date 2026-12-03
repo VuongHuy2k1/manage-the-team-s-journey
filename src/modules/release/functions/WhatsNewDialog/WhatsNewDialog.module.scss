@@ -17,6 +17,7 @@
 .box {
   width: 100%;
   max-width: 380px;
+  max-height: calc(100dvh - 40px);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -33,23 +34,23 @@
 .skip { @include reset-button; @include focus-ring; font-size: 13px; font-weight: 600; color: $muted; padding: 4px 6px; border-radius: 6px; }
 .title { font-size: 18px; font-weight: 800; line-height: 1.3; }
 
-.card {
+.items {
   min-height: 170px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 18px 14px;
+  gap: 14px;
   border-radius: 16px;
   background: $primary-soft;
-  text-align: center;
   animation: slide 0.25s ease-out;
 }
 @keyframes slide { from { transform: translateX(12px); opacity: 0; } }
-.icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: $primary; color: $on-primary; }
-.cardTitle { font-size: 16px; }
-.cardText { margin: 0; font-size: 14px; line-height: 1.5; color: $muted; }
+.item { display: flex; gap: 12px; }
+.icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: $primary; color: $on-primary; }
+.itemText { min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; b { font-size: 14px; } span { font-size: 13px; color: $muted; } }
 
 .dots { display: flex; justify-content: center; gap: 6px; }
 .dot { @include reset-button; width: 7px; height: 7px; border-radius: 50%; background: $line; transition: width 0.2s ease, background 0.2s ease; }

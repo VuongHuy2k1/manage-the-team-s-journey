@@ -125,6 +125,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       'Chuông vàng rung và có số đỏ nghĩa là có thông báo chưa đọc.',
       'Bấm vào chuông để xem. Bấm vào từng thông báo để đánh dấu đã đọc, hoặc “Đánh dấu đã đọc hết”.',
       'Thông báo quan trọng được ghim lên đầu, viền đỏ.',
+      'Muốn thấy báo ngay trên icon: thêm web vào màn hình chính, mở từ icon đó, vào Thông báo rồi bấm Bật.',
     ],
     link: { href: ROUTES.notifications, label: 'Mở Thông báo' },
   },

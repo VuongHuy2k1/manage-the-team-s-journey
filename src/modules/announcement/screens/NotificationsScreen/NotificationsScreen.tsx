@@ -7,6 +7,7 @@ import { formatWhen } from '@/core/utils/time.utils';
 import { memberName, useIsLeader, useMembers } from '@/modules/member';
 import { AppHeader, Avatar, AvatarStack, Button, ConfirmDialog, Icon, SegmentedControl, cx } from '@/modules/ui-core';
 import { AnnouncementComposer } from '../../functions/AnnouncementComposer/AnnouncementComposer';
+import { PushToggle } from '../../functions/PushToggle/PushToggle';
 import { useReadReceipts } from '../../hooks/useReadReceipts.hook';
 import { useAnnouncements, type AnnouncementItem } from '../../hooks/useAnnouncements.hook';
 import styles from './NotificationsScreen.module.scss';
@@ -18,7 +19,7 @@ export function NotificationsScreen() {
   const { items, unreadCount, markRead, markAllRead } = useAnnouncements();
   const isLeader = useIsLeader();
   const { byId, members } = useMembers();
-  const { reads } = useReadReceipts();
+  const { reads, failed: readsFailed } = useReadReceipts();
   const [receiptsOf, setReceiptsOf] = useState<string | null>(null);
 
   /** Nhóm trưởng: ai đã đọc / chưa đọc một thông báo (trừ người gửi) */
@@ -44,7 +45,13 @@ export function NotificationsScreen() {
         eyebrow={unreadCount > 0 ? `${unreadCount} chưa đọc` : 'Đã đọc hết'}
       />
       <main className={styles.main}>
+        <PushToggle />
         {isLeader && <AnnouncementComposer />}
+        {isLeader && readsFailed && (
+          <p className={styles.readsFailed} role="alert">
+            Chưa xem được ai đã đọc: Firebase từ chối truy cập. Dán lại file firestore.rules vào Firebase Console → Firestore → Rules → Publish, rồi tải lại trang.
+          </p>
+        )}
 
         <div className={styles.toolbar}>
           <SegmentedControl
@@ -97,7 +104,7 @@ export function NotificationsScreen() {
                     <Button variant="ghost" size="sm" icon="trash" aria-label={`Xoá thông báo ${a.title}`} onClick={() => setRemoving(a)} className={styles.remove} />
                   )}
                 </article>
-                {isLeader &&
+                {isLeader && !readsFailed &&
                   (() => {
                     const r = receipts(a);
                     if (r.total === 0) return null;

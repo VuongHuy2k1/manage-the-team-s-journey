@@ -7,6 +7,7 @@ import styles from './layout.module.scss';
 export const metadata: Metadata = {
   title: 'Sổ tay hành trình',
   description: 'Lịch trình, đề xuất đổi lịch, quỹ và chi phí chuyến đi của nhóm.',
+  appleWebApp: { capable: true, title: 'Hành trình' },
   authors: [{ name: 'Nhân Nguyễn' }],
 };
 

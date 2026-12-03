@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Tăng số này khi hướng dẫn có nội dung mới để nút rung lại cho mọi người */
-export const GUIDE_VERSION = 4;
+export const GUIDE_VERSION = 5;
 
-const key = (uid: string) => `dalat.guideSeen.${uid}`;
-const muteKey = (uid: string) => `dalat.guideMute.${uid}`;
-const SESSION_KEY = 'dalat.guideNudged';
+/** Đổi số trong các khoá này thì hướng dẫn trở về chưa xem cho mọi người, kể cả ai đã tắt nhắc (đã đổi ngày 03/12/2026) */
+const key = (uid: string) => `dalat.guideSeen2.${uid}`;
+const muteKey = (uid: string) => `dalat.guideMute2.${uid}`;
+const SESSION_KEY = 'dalat.guideNudged2';
 const listeners = new Set<() => void>();
 
 function readSeen(uid: string): number {

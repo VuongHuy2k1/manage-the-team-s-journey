@@ -38,7 +38,7 @@ export function FundScreen() {
 
   return (
     <>
-      <AppHeader title="Quỹ & chi phí" eyebrow={`${members.length} người`} aside={<AccountMenu />}>
+      <AppHeader title="Quỹ" eyebrow={`${members.length} người`} aside={<AccountMenu />}>
         <BalanceCard
           balance={f.fund.balance}
           updatedText={f.updatedText}

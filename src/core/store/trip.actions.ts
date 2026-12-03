@@ -5,15 +5,31 @@ import { LEDGER_LIMIT, getRounds } from '@/modules/fund/utils/fund.utils';
 import type { Change, Draft, VoteValue } from '@/modules/proposal/proposal.type';
 import { diffSchedules } from '@/modules/proposal/utils/diff.utils';
 import { applyChanges, currentVersionNumber } from '@/modules/proposal/utils/version.utils';
+import { compareVersion } from '@/modules/release/data/version';
 import type { Block, Estimate } from '@/modules/schedule/schedule.type';
 import { MAX_TRIP_DAYS, canRemoveLastDay, tripDays } from '@/modules/schedule/utils/schedule.utils';
 import { SEED_SCHEDULE, SEED_SCHEDULE_VERSION } from '../data/seed.data';
+import { sendPush } from '../api/push.api';
+import { ROUTES } from '../config/routes.config';
 import { getFirebase } from '../firebase/firebase.client';
 import { PATHS } from '../firebase/firebase.paths';
 import { createId, nowISO } from '../utils/id.utils';
 import { tripStore, type TripState } from './trip.store';
 
 const update = tripStore.mutate;
+
+/** Như update, và báo lên màn hình chính của cả nhóm nếu lịch chính thức thật sự đổi */
+async function updateSchedule(updater: (s: TripState) => TripState): Promise<boolean> {
+  const before = currentVersionNumber(tripStore.getState().versions);
+  const ok = await update(updater);
+  const { versions } = tripStore.getState();
+  const number = currentVersionNumber(versions);
+  if (ok && number > before) {
+    const title = versions.find((v) => v.number === number)?.title;
+    void sendPush({ title: 'Lịch trình đã cập nhật', body: title, url: ROUTES.schedule, tag: 'schedule' });
+  }
+  return ok;
+}
 
 /** Cộng / trừ số dư quỹ và ghi một dòng vào lịch sử */
 function moveFund(s: TripState, fund: Fund, delta: number, kind: LedgerKind, label: string): Fund {
@@ -116,7 +132,7 @@ export function voteRequest(requestId: string, memberId: string, value: VoteValu
 }
 
 export function approveRequest(requestId: string) {
-  return update((s) => {
+  return updateSchedule((s) => {
     const request = s.requests.find((r) => r.id === requestId);
     if (!isLeader(s) || !request || request.status !== 'pending') return s;
     // Mốc có thể đã hoàn thành sau lúc gửi yêu cầu: không xoá, để chi phí thực tế không mất mốc
@@ -164,7 +180,7 @@ export function rejectRequest(requestId: string, reason: string) {
 }
 
 export function restoreVersion(versionNumber: number) {
-  return update((s) => {
+  return updateSchedule((s) => {
     const target = s.versions.find((v) => v.number === versionNumber);
     if (!isLeader(s) || !target) return s;
     const changes = diffSchedules(s.schedule, target.schedule, s.members.length);
@@ -197,7 +213,7 @@ export interface BlockCostInput {
 
 /** Nhóm trưởng sửa nhanh tên / chi phí một mục (ghi vào lịch sử thay đổi) */
 export function editBlockCost(blockId: string, input: BlockCostInput) {
-  return update((s) => {
+  return updateSchedule((s) => {
     const block = s.schedule.find((b) => b.id === blockId);
     if (!isLeader(s) || !block || !input.title.trim()) return s;
     const schedule = s.schedule.map((b) =>
@@ -227,7 +243,7 @@ export function editBlockCost(blockId: string, input: BlockCostInput) {
 
 /** Nhóm trưởng xoá một mục khỏi lịch trình (ghi vào lịch sử, khôi phục lại được) */
 export function deleteBlock(blockId: string) {
-  return update((s) => {
+  return updateSchedule((s) => {
     const block = s.schedule.find((b) => b.id === blockId);
     if (!isLeader(s) || !block || s.completions[blockId]) return s;
     const schedule = s.schedule.filter((b) => b.id !== blockId);
@@ -533,7 +549,7 @@ export interface ResetOptions {
 }
 
 export function resetTripData(options: ResetOptions) {
-  return update((s) => {
+  return updateSchedule((s) => {
     if (!isLeader(s)) return s;
     const at = nowISO();
     let next: TripState = { ...s };
@@ -610,12 +626,14 @@ export function updateTripInfo(info: { name: string; subtitle: string }) {
 }
 
 /** Nhóm trưởng thêm một ngày vào cuối chuyến. day là số ngày mới, để hai người bấm cùng lúc không thêm hai ngày. */
-export function addTripDay(title: string, day: number) {
-  return update((s) => {
+export async function addTripDay(title: string, day: number) {
+  const ok = await update((s) => {
     const days = tripDays(s.days, s.schedule);
     if (!isLeader(s) || day !== days.length + 1 || day > MAX_TRIP_DAYS) return s;
     return { ...s, days: [...days.map((d) => d.title), title.trim().slice(0, 60)] };
   });
+  if (ok) void sendPush({ title: 'Lịch trình đã cập nhật', body: `Thêm Ngày ${day}`, url: ROUTES.schedule, tag: 'schedule' });
+  return ok;
 }
 
 /** Nhóm trưởng bỏ ngày cuối khi ngày đó chưa có mốc */
@@ -637,20 +655,34 @@ export function loadNewSchedule() {
 /** Giữ tối đa chừng này thông báo để document không phình to */
 const ANNOUNCEMENT_LIMIT = 50;
 
-export function postAnnouncement(input: { title: string; body: string; important?: boolean; recipients?: string[] }) {
-  return update((s) => {
+export async function postAnnouncement(input: { title: string; body: string; important?: boolean; recipients?: string[] }) {
+  const id = createId('an');
+  const recipients = input.recipients && input.recipients.length > 0 ? input.recipients : undefined;
+  const ok = await update((s) => {
     if (!isLeader(s)) return s;
     const item = {
-      id: createId('an'),
+      id,
       title: input.title.trim(),
       body: input.body.trim(),
       createdBy: s.currentMemberId,
       createdAt: nowISO(),
       important: input.important || undefined,
-      recipients: input.recipients && input.recipients.length > 0 ? input.recipients : undefined,
+      recipients,
     };
     return { ...s, announcements: [item, ...(s.announcements ?? [])].slice(0, ANNOUNCEMENT_LIMIT) };
   });
+  if (ok) void sendPush({ title: input.title.trim(), body: input.body.trim().slice(0, 300), url: ROUTES.notifications, tag: id, recipients });
+  return ok;
+}
+
+/** Ghi nhận phiên bản web mới; chỉ người ghi được đầu tiên mới gửi thông báo, nên cả nhóm không bị báo trùng */
+export async function announceVersion(version: string) {
+  let first = false;
+  const ok = await update((s) => {
+    first = isLeader(s) && compareVersion(version, s.notifiedVersion ?? '0') > 0;
+    return first ? { ...s, notifiedVersion: version } : s;
+  });
+  if (ok && first) void sendPush({ title: 'Web có phiên bản mới', body: `Bản ${version}. Mở app để dùng.`, url: ROUTES.schedule, tag: 'version' });
 }
 
 export function deleteAnnouncement(id: string) {

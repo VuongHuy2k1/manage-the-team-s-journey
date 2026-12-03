@@ -29,6 +29,15 @@ File `.env.local` chứa cấu hình Firebase (xem `.env.example`). File này kh
 2. https://vercel.com → Add New Project → chọn repo → mục **Environment Variables** dán các dòng trong `.env.local`.
 3. Deploy, rồi thêm tên miền Vercel vào Firebase Authorized domains (bước 4 ở trên).
 
+## Thông báo trên màn hình chính
+
+1. Tạo khoá (một lần, đổi khoá thì mọi người phải bật lại): `npx web-push generate-vapid-keys`.
+2. Vercel → Settings → Environment Variables: thêm `NEXT_PUBLIC_VAPID_PUBLIC_KEY` và `VAPID_PRIVATE_KEY`, rồi deploy lại.
+3. Dán lại `firestore.rules` vào Firebase Console → Publish.
+4. Mỗi người thêm web vào màn hình chính, mở từ icon đó, vào Thông báo → **Bật**.
+
+Gửi khi: nhóm trưởng đăng thông báo, lịch chính thức đổi, hoặc nhóm trưởng đầu tiên mở phiên bản mới.
+
 ## Vào web và phân quyền
 
 - Màn `/enter`: chọn **Thành viên** hoặc **Nhóm trưởng** → **Tiếp tục với Google**.

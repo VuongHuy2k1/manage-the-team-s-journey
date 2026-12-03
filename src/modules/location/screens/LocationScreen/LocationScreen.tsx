@@ -37,7 +37,7 @@ export function LocationScreen() {
 
   return (
     <>
-      <AppHeader title="Vị trí cả nhóm" eyebrow={`${sharingCount}/${rows.length} người đang chia sẻ`} aside={<AccountMenu />}>
+      <AppHeader title="Vị trí" eyebrow={`${sharingCount}/${rows.length} người đang chia sẻ`} aside={<AccountMenu />}>
         <ShareToggle sharingCount={sharingCount} />
       </AppHeader>
       <main className={styles.main}>

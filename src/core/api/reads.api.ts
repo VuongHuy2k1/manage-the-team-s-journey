@@ -15,13 +15,16 @@ export async function markReadRemote(uid: string, ids: string[]): Promise<void> 
 }
 
 /** Theo dõi trạng thái đọc của cả nhóm: uid → (mã thông báo → lúc đọc) */
-export function subscribeReads(onChange: (reads: Record<string, ReadMap>) => void): Unsubscribe {
+export function subscribeReads(onChange: (reads: Record<string, ReadMap>) => void, onFail: () => void): Unsubscribe {
   const fb = getFirebase();
   if (!fb) return () => undefined;
   return onSnapshot(
     collection(fb.db, PATHS.reads()),
     (snap) => onChange(Object.fromEntries(snap.docs.map((d) => [d.id, ((d.data() as { at?: ReadMap }).at ?? {}) as ReadMap]))),
     // Chưa deploy rules mới: không đọc được, app vẫn chạy với trạng thái đọc trên máy
-    () => onChange({}),
+    (e) => {
+      console.warn('[reads]', e);
+      onFail();
+    },
   );
 }
