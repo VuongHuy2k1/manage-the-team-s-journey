@@ -8,11 +8,14 @@ import { releasesSince, type ReleaseNote } from '../../data/releases';
 import { APP_VERSION } from '../../data/version';
 import styles from './WhatsNewDialog.module.scss';
 
+const ITEMS_PER_STEP = 4;
+
 /** Đổi tên khoá này thì mọi người thấy lại toàn bộ danh sách từ đầu (đã đổi ngày 03/12/2026) */
-const key = (uid: string) => `dalat.lastSeenRelease.${uid}`;
+const key = (uid: string) => `dalat.lastSeenRelease2.${uid}`;
 
 /**
- * Giới thiệu mọi phiên bản ra từ sau lần cuối người này dùng app, mỗi phiên bản một trang, mới nhất trước.
+ * Giới thiệu mọi phiên bản ra từ sau lần cuối người này dùng app, mới nhất trước.
+ * Mỗi trang tối đa ITEMS_PER_STEP mục; bản nhiều mục hơn thì chia thành nhiều trang.
  * Đã xem thì ghi nhớ trên máy, không hiện lại.
  */
 export function WhatsNewDialog() {
@@ -38,9 +41,16 @@ export function WhatsNewDialog() {
     return () => window.clearTimeout(t);
   }, [uid]);
 
-  const release = releases[step];
-  if (!release) return null;
-  const last = step === releases.length - 1;
+  const steps = releases.flatMap((release) =>
+    Array.from({ length: Math.ceil(release.items.length / ITEMS_PER_STEP) }, (_, i) => ({
+      release,
+      items: release.items.slice(i * ITEMS_PER_STEP, (i + 1) * ITEMS_PER_STEP),
+    })),
+  );
+  const current = steps[step];
+  if (!current) return null;
+  const { release, items } = current;
+  const last = step === steps.length - 1;
 
   const close = () => {
     try {
@@ -60,8 +70,8 @@ export function WhatsNewDialog() {
         </div>
         <h2 className={styles.title}>{release.title}</h2>
 
-        <ul key={release.version} className={styles.items}>
-          {release.items.map((item) => (
+        <ul key={step} className={styles.items}>
+          {items.map((item) => (
             <li key={item.title} className={styles.item}>
               <span className={styles.icon}><Icon name={item.icon} size={18} /></span>
               <span className={styles.itemText}>
@@ -72,10 +82,10 @@ export function WhatsNewDialog() {
           ))}
         </ul>
 
-        {releases.length > 1 && (
+        {steps.length > 1 && (
           <div className={styles.dots} aria-hidden>
-            {releases.map((r, i) => (
-              <button key={r.version} type="button" tabIndex={-1} className={cx(styles.dot, i === step && styles.dotOn)} onClick={() => setStep(i)} />
+            {steps.map((_, i) => (
+              <button key={i} type="button" tabIndex={-1} className={cx(styles.dot, i === step && styles.dotOn)} onClick={() => setStep(i)} />
             ))}
           </div>
         )}
@@ -83,7 +93,7 @@ export function WhatsNewDialog() {
         <div className={styles.actions}>
           {step > 0 && <Button size="lg" onClick={() => setStep(step - 1)}>Trước</Button>}
           <Button size="lg" variant="primary" block onClick={last ? close : () => setStep(step + 1)}>
-            {last ? 'Bắt đầu dùng' : `Tiếp (${step + 1}/${releases.length})`}
+            {last ? 'Bắt đầu dùng' : `Tiếp (${step + 1}/${steps.length})`}
           </Button>
         </div>
       </div>
