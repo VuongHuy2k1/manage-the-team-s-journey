@@ -38,7 +38,8 @@ const MAX_ROWS = 300;
 const HELP = [
   'Cách dùng',
   'Mỗi dòng ở trang "Lịch trình" là một mốc. Sửa, thêm hoặc xoá dòng rồi nhập lại file trong app.',
-  'Nhập file sẽ thay toàn bộ lịch: mốc không còn trong file sẽ bị xoá, trừ mốc đã đánh dấu hoàn thành.',
+  'Nhập file sẽ tạo yêu cầu đổi lịch, nhóm trưởng duyệt thì lịch mới thay đổi.',
+  'Mốc không còn trong file được coi là đề xuất xoá, trừ mốc đã đánh dấu hoàn thành.',
   `Ngày: ${dayLabel(0)}, ${dayLabel(1)}, ${dayLabel(2)}… Ngày mới phải được nhóm trưởng thêm trong app trước.`,
   'Giờ: dạng 07:30. Chỉ mốc "Trước chuyến" được để trống giờ bắt đầu.',
   `Nhóm: ${TRACK_LABEL.main} hoặc ${TRACK_LABEL.explore}. Để trống là ${TRACK_LABEL.main}.`,

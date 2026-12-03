@@ -2,12 +2,11 @@ import { deleteDoc, doc, setDoc } from 'firebase/firestore';
 import type { PayMethod } from '@/modules/completion/completion.type';
 import type { ExpensePayMethod, Fund, FundRound, LedgerKind, MomoInfo } from '@/modules/fund/fund.type';
 import { LEDGER_LIMIT, getRounds } from '@/modules/fund/utils/fund.utils';
-import type { Change, VoteValue } from '@/modules/proposal/proposal.type';
+import type { Change, Draft, VoteValue } from '@/modules/proposal/proposal.type';
 import { diffSchedules } from '@/modules/proposal/utils/diff.utils';
 import { applyChanges, currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { Block, Estimate } from '@/modules/schedule/schedule.type';
 import { MAX_TRIP_DAYS, canRemoveLastDay, tripDays } from '@/modules/schedule/utils/schedule.utils';
-import { mergeImported } from '@/modules/schedule/utils/scheduleExcel.utils';
 import { SEED_SCHEDULE, SEED_SCHEDULE_VERSION } from '../data/seed.data';
 import { getFirebase } from '../firebase/firebase.client';
 import { PATHS } from '../firebase/firebase.paths';
@@ -67,9 +66,9 @@ export interface SubmitRequestInput {
   costDeltaPerPerson: number;
 }
 
-export async function submitRequest(memberId: string, input: SubmitRequestInput): Promise<string | null> {
-  const draft = tripStore.getState().drafts[memberId];
-  if (!draft || input.changes.length === 0) return null;
+/** Thêm một yêu cầu đổi lịch chờ duyệt, người gửi tự tính là đã đồng ý */
+async function addRequest(memberId: string, input: SubmitRequestInput, draft: Pick<Draft, 'blocks' | 'baseVersion'>): Promise<string | null> {
+  if (input.changes.length === 0) return null;
   const id = createId('req');
   const ok = await update((s) => ({
     ...s,
@@ -90,9 +89,21 @@ export async function submitRequest(memberId: string, input: SubmitRequestInput)
       ...s.requests,
     ],
   }));
-  if (!ok) return null;
-  await discardDraft(memberId);
+  return ok ? id : null;
+}
+
+export async function submitRequest(memberId: string, input: SubmitRequestInput): Promise<string | null> {
+  const draft = tripStore.getState().drafts[memberId];
+  if (!draft) return null;
+  const id = await addRequest(memberId, input, draft);
+  if (id) await discardDraft(memberId);
   return id;
+}
+
+/** Gửi lịch nhập từ Excel thành yêu cầu chờ duyệt. Bản nháp riêng đang có được giữ nguyên. */
+export function submitImportedSchedule(input: SubmitRequestInput, blocks: Block[]): Promise<string | null> {
+  const s = tripStore.getState();
+  return addRequest(s.currentMemberId, input, { blocks, baseVersion: currentVersionNumber(s.versions) });
 }
 
 export function voteRequest(requestId: string, memberId: string, value: VoteValue) {
@@ -108,7 +119,10 @@ export function approveRequest(requestId: string) {
   return update((s) => {
     const request = s.requests.find((r) => r.id === requestId);
     if (!isLeader(s) || !request || request.status !== 'pending') return s;
-    const schedule = applyChanges(s.schedule, request.changes, request.draft);
+    // Mốc có thể đã hoàn thành sau lúc gửi yêu cầu: không xoá, để chi phí thực tế không mất mốc
+    const changes = request.changes.filter((c) => c.kind !== 'deleted' || !s.completions[c.blockId]);
+    const schedule = applyChanges(s.schedule, changes, request.draft);
+    const ids = new Set(schedule.map((b) => b.id));
     const at = nowISO();
     return {
       ...s,
@@ -122,11 +136,12 @@ export function approveRequest(requestId: string) {
           proposedBy: request.authorId,
           decidedBy: s.currentMemberId,
           requestId,
-          changes: request.changes,
+          changes,
           schedule,
         },
         ...s.versions,
       ],
+      pendingCompletions: s.pendingCompletions.filter((p) => ids.has(p.blockId)),
       requests: s.requests.map((r) =>
         r.id === requestId ? { ...r, status: 'approved', decidedBy: s.currentMemberId, decidedAt: at } : r,
       ),
@@ -228,35 +243,6 @@ export function deleteBlock(blockId: string) {
           type: 'edit',
           at: nowISO(),
           title: `Xoá mục: ${block.title}`,
-          proposedBy: s.currentMemberId,
-          decidedBy: s.currentMemberId,
-          changes,
-          schedule,
-        },
-        ...s.versions,
-      ],
-    };
-  });
-}
-
-/** Nhóm trưởng thay lịch bằng file Excel (ghi vào lịch sử, khôi phục lại được) */
-export function importSchedule(imported: Block[]) {
-  return update((s) => {
-    if (!isLeader(s) || imported.length === 0) return s;
-    const schedule = mergeImported(s.schedule, imported, new Set(Object.keys(s.completions)));
-    const changes = diffSchedules(s.schedule, schedule, s.members.length);
-    if (changes.length === 0) return s;
-    const ids = new Set(schedule.map((b) => b.id));
-    return {
-      ...s,
-      schedule,
-      pendingCompletions: s.pendingCompletions.filter((p) => ids.has(p.blockId)),
-      versions: [
-        {
-          number: currentVersionNumber(s.versions) + 1,
-          type: 'edit',
-          at: nowISO(),
-          title: 'Nhập lịch từ Excel',
           proposedBy: s.currentMemberId,
           decidedBy: s.currentMemberId,
           changes,

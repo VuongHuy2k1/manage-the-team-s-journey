@@ -13,13 +13,23 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '0.3.1',
+    date: '2026-12-03',
+    title: 'Ai cũng nhập được Excel',
+    items: [
+      { icon: 'arrow-up-right', title: 'Nhập Excel thành đề xuất', text: 'Màn Yêu cầu: xuất lịch, sửa file rồi nhập lại. Không cần là nhóm trưởng.' },
+      { icon: 'thumb-up', title: 'Cả nhóm xem và bình chọn', text: 'Lịch chỉ đổi sau khi nhóm trưởng duyệt yêu cầu.' },
+      { icon: 'plus', title: 'Thêm ngày cho chuyến', text: 'Nhóm trưởng bấm nút + cạnh các ngày ở màn Lịch trình.' },
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-03',
     title: 'Thêm ngày, xuất và nhập Excel',
     items: [
       { icon: 'plus', title: 'Thêm ngày cho chuyến', text: 'Nhóm trưởng bấm nút + cạnh các ngày ở màn Lịch trình.' },
       { icon: 'arrow-down-right', title: 'Xuất Excel', text: 'Đầu màn Yêu cầu: tải cả lịch về máy để xem hoặc chỉnh sửa.' },
-      { icon: 'arrow-up-right', title: 'Nhập Excel', text: 'Nhóm trưởng nhập file đã sửa, xem trước thay đổi rồi mới áp dụng cho cả nhóm.' },
+      { icon: 'arrow-up-right', title: 'Nhập Excel', text: 'Nhập file đã sửa để gửi yêu cầu đổi lịch, nhóm trưởng duyệt.' },
       { icon: 'calendar', title: 'Lịch gọn trên điện thoại', text: 'Sửa lỗi thẻ mốc bị tràn ra ngoài màn hình.' },
     ],
   },
