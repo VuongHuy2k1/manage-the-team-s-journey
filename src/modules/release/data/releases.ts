@@ -13,6 +13,17 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '0.3.0',
+    date: '2026-12-03',
+    title: 'Thêm ngày, xuất và nhập Excel',
+    items: [
+      { icon: 'plus', title: 'Thêm ngày cho chuyến', text: 'Nhóm trưởng bấm nút + cạnh các ngày ở màn Lịch trình.' },
+      { icon: 'arrow-down-right', title: 'Xuất Excel', text: 'Đầu màn Yêu cầu: tải cả lịch về máy để xem hoặc chỉnh sửa.' },
+      { icon: 'arrow-up-right', title: 'Nhập Excel', text: 'Nhóm trưởng nhập file đã sửa, xem trước thay đổi rồi mới áp dụng cho cả nhóm.' },
+      { icon: 'calendar', title: 'Lịch gọn trên điện thoại', text: 'Sửa lỗi thẻ mốc bị tràn ra ngoài màn hình.' },
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-11-28',
     title: 'Lịch Nhóm nghỉ & Nhóm khám phá',

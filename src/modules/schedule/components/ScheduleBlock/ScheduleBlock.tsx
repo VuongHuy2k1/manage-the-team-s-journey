@@ -13,11 +13,11 @@ export function ScheduleBlock({ block, memberCount, leading, trailing, badge, ol
         {block.time && <span className={styles.time}>{timeRangeText(block)}</span>}
         {oldTime && <span className={styles.oldTime}>{oldTime}</span>}
         {sub ? <span className={styles.subTag}>Nhóm khám phá</span> : <Chip tone={block.category}>{CATEGORY_LABEL[block.category]}</Chip>}
-        <span className={cx(styles.cost, noPrice && styles.noPrice)}>{cost}</span>
       </span>
       <span className={styles.title}>{fillText(block.title, memberCount)}</span>
       {block.address && <span className={styles.address}>{block.address}</span>}
-      {sub && block.note && <span className={styles.subNote}>{fillText(block.note, memberCount)}</span>}
+      <span className={cx(styles.cost, noPrice && styles.noPrice)}>{cost}</span>
+      {sub && block.note && <span className={cx(styles.subNote, onSelect && styles.subNoteShort)}>{fillText(block.note, memberCount)}</span>}
       {status && <span className={styles.status}>{status}</span>}
     </>
   );

@@ -5,6 +5,6 @@
 .section { display: flex; flex-direction: column; gap: 8px; }
 .title { @include label-caps; letter-spacing: 0.1em; }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.remove { color: $danger; }
+.remove.remove { color: $danger; }
 .note { margin: 0; font-size: 12px; color: $muted; }
 .actions { display: flex; align-items: center; gap: 6px; flex: none; }

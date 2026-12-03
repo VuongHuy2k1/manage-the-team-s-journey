@@ -42,7 +42,7 @@
 %tag { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; }
 .readTag { @extend %tag; color: $success-ink; }
 .unreadTag { @extend %tag; color: $danger; }
-.remove { flex: none; margin: 6px 4px 0 0; color: $muted; }
+.remove.remove { flex: none; margin: 6px 4px 0 0; color: $muted; }
 
 .empty {
   display: flex;

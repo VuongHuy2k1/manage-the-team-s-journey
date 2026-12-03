@@ -5,13 +5,17 @@ import { SEED_SCHEDULE_VERSION } from '@/core/data/seed.data';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { DayNumber } from '../schedule.type';
-import { TRIP_DAYS, blocksOfDay, isExplore, mainBlocks, sumPerPerson, sumRangeForMode } from '../utils/schedule.utils';
+import { blocksOfDay, isExplore, mainBlocks, sumPerPerson, sumRangeForMode } from '../utils/schedule.utils';
+import { useTripDays } from './useTripDays.hook';
 import { useTripMode } from './useTripMode.hook';
 
-export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
+export function useSchedule(initialDay: DayNumber = 1) {
   const state = useTripState();
   const memberCount = state.members.length;
-  const [day, setDay] = useState<Exclude<DayNumber, 0>>(initialDay);
+  const days = useTripDays();
+  const [pickedDay, setDay] = useState<DayNumber>(initialDay);
+  // Ngày đang xem có thể vừa bị bỏ
+  const day = Math.min(pickedDay, days.length);
 
   const { mode, setMode, isExplore: exploring } = useTripMode();
   const allDayBlocks = useMemo(() => blocksOfDay(state.schedule, day), [state.schedule, day]);
@@ -22,7 +26,7 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
   const listBlocks = useMemo(() => allDayBlocks.filter((b) => !state.completions[b.id]), [allDayBlocks, state.completions]);
   const pendingIds = useMemo(() => new Set(state.pendingCompletions.map((p) => p.blockId)), [state.pendingCompletions]);
 
-  const dayMeta = TRIP_DAYS.find((d) => d.value === day) ?? TRIP_DAYS[0];
+  const dayMeta = days[day - 1];
   const pendingRequestCount = state.requests.filter((r) => r.status === 'pending').length;
   const hasDraft = Boolean(state.drafts[state.currentMemberId]);
 
@@ -35,7 +39,7 @@ export function useSchedule(initialDay: Exclude<DayNumber, 0> = 1) {
     day,
     setDay,
     dayMeta,
-    days: TRIP_DAYS,
+    days,
     memberCount,
     remaining,
     listBlocks,

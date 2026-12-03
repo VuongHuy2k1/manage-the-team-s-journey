@@ -1,11 +1,25 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.tabs { display: flex; gap: $space-2; }
+.row { display: flex; align-items: center; gap: $space-2; min-width: 0; }
+/* Nhiều ngày thì cuộn ngang; đệm 5px để viền focus không bị cắt */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: $space-2;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 5px;
+  margin: -5px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 
 .tab {
   @include reset-button;
   @include focus-ring;
+  flex: none;
+  white-space: nowrap;
   min-height: 36px;
   padding: 0 14px;
   border-radius: $radius-pill;

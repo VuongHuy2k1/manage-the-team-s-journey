@@ -1,4 +1,4 @@
-# Đà Lạt 3N2Đ · Sổ tay hành trình nhóm
+# Sổ tay hành trình nhóm
 
 Tác giả: **Nhân Nguyễn**
 

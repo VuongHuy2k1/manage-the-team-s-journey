@@ -7,6 +7,7 @@ import {
   positionText,
   sortBlocks,
   sumPerPerson,
+  timeRangeText,
 } from '@/modules/schedule/utils/schedule.utils';
 import type { Change, ChangeKind } from '../proposal.type';
 
@@ -34,6 +35,13 @@ function fieldDiffs(base: Block, next: Block, memberCount: number): FieldDiff[] 
   const baseCost = costText(base, memberCount);
   const nextCost = costText(next, memberCount);
   if (baseCost !== nextCost) diffs.push({ before: baseCost, after: nextCost });
+  // Chữ hiển thị giống nhau nhưng cách tính bên dưới khác (cả nhóm / mỗi người, số chỗ xe, giá ẩn sau nhãn)
+  else if ((['amount', 'min', 'unit', 'seats'] as const).some((k) => base.estimate?.[k] !== next.estimate?.[k])) {
+    diffs.push({ before: 'Cách tính giá cũ', after: 'Cách tính giá mới' });
+  }
+  if (base.address === next.address && (base.mapQuery ?? '') !== (next.mapQuery ?? '')) {
+    diffs.push({ before: base.mapQuery || 'Không có từ khoá bản đồ', after: next.mapQuery || 'Bỏ từ khoá bản đồ' });
+  }
   if (base.lat !== next.lat || base.lng !== next.lng) {
     diffs.push({ before: base.lat !== undefined ? 'Vị trí cũ trên bản đồ' : 'Chưa ghim bản đồ', after: next.lat !== undefined ? 'Ghim vị trí mới' : 'Bỏ ghim bản đồ' });
   }
@@ -48,8 +56,8 @@ function fieldDiffs(base: Block, next: Block, memberCount: number): FieldDiff[] 
 }
 
 function positionDiff(base: Block, next: Block): FieldDiff | null {
-  if (base.day === next.day && base.time === next.time) return null;
-  if (base.day === next.day) return { before: `Giờ ${base.time}`, after: `Giờ ${next.time}` };
+  if (base.day === next.day && timeRangeText(base) === timeRangeText(next)) return null;
+  if (base.day === next.day) return { before: `Giờ ${timeRangeText(base)}`, after: `Giờ ${timeRangeText(next)}` };
   return { before: positionText(base), after: positionText(next) };
 }
 
@@ -108,7 +116,7 @@ export function breakdownText(changes: Change[]): string {
 /** "Ngày 2 · 4 thay đổi" */
 export function requestTitle(changes: Change[], base: Block[], draft: Block[]): string {
   const all = new Map([...base, ...draft].map((b) => [b.id, b]));
-  const days = Array.from(new Set(changes.map((c) => all.get(c.blockId)?.day ?? 0))).sort();
+  const days = Array.from(new Set(changes.map((c) => all.get(c.blockId)?.day ?? 0))).sort((a, b) => a - b);
   const dayText = days.map((d) => dayLabel(d)).join(', ');
   return `${dayText} · ${changes.length} thay đổi`;
 }

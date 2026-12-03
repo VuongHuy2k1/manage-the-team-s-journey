@@ -1,5 +1,5 @@
-/** 0 = chi phí chung trước chuyến (xe khứ hồi, tiền nhà) */
-export type DayNumber = 0 | 1 | 2 | 3;
+/** 0 = chi phí chung trước chuyến (xe khứ hồi, tiền nhà), từ 1 là các ngày của chuyến */
+export type DayNumber = number;
 
 export type Category = 'food' | 'place' | 'move' | 'rest';
 

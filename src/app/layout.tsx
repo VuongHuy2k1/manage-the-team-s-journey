@@ -5,8 +5,8 @@ import { TRIP_MODE_BOOT_SCRIPT } from '@/modules/schedule/utils/tripMode.utils';
 import styles from './layout.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Đà Lạt 3N2Đ · Sổ tay hành trình',
-  description: 'Lịch trình, đề xuất đổi lịch, quỹ và chi phí chuyến Đà Lạt của nhóm.',
+  title: 'Sổ tay hành trình',
+  description: 'Lịch trình, đề xuất đổi lịch, quỹ và chi phí chuyến đi của nhóm.',
   authors: [{ name: 'Nhân Nguyễn' }],
 };
 

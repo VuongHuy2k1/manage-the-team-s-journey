@@ -6,6 +6,7 @@ import { MAIN_NAV } from '@/core/config/nav.config';
 import { ROUTES } from '@/core/config/routes.config';
 import { timeAgo } from '@/core/utils/time.utils';
 import { AccountMenu, memberName, RoleTag, useIsLeader } from '@/modules/member';
+import { ScheduleExcel } from '@/modules/schedule/functions/ScheduleExcel/ScheduleExcel';
 import { AppHeader, BottomNav, Button } from '@/modules/ui-core';
 import { RequestCard } from '../../components/RequestCard/RequestCard';
 import { ApproveActions } from '../../functions/ApproveActions/ApproveActions';
@@ -31,6 +32,7 @@ export function RequestsScreen() {
       </AppHeader>
 
       <main className={styles.main}>
+        <ScheduleExcel />
         {pending.length === 0 ? (
           <div className={styles.empty}>
             <p>Không có yêu cầu nào đang chờ. Muốn đổi lịch, tạo bản nháp rồi gửi cho nhóm trưởng.</p>

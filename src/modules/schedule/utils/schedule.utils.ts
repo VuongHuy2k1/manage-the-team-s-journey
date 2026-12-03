@@ -1,11 +1,42 @@
 import { formatK, splitPerPerson } from '@/modules/ui-core/utils/money.utils';
 import type { Block, Category, DayNumber, Estimate } from '../schedule.type';
 
-export const TRIP_DAYS: { value: Exclude<DayNumber, 0>; label: string; title: string }[] = [
-  { value: 1, label: 'Ngày 1', title: 'Hồ Xuân Hương, rừng thông, đồi chè Cầu Đất' },
-  { value: 2, label: 'Ngày 2', title: 'Langbiang và hoàng hôn Lululola' },
-  { value: 3, label: 'Ngày 3', title: 'Trả phòng, chơi quanh trung tâm' },
+/** Tên các ngày khi nhóm trưởng chưa thêm ngày nào */
+const DEFAULT_DAY_TITLES = [
+  'Hồ Xuân Hương, rừng thông, đồi chè Cầu Đất',
+  'Langbiang và hoàng hôn Lululola',
+  'Trả phòng, chơi quanh trung tâm',
 ];
+
+export const MAX_TRIP_DAYS = 14;
+
+export interface TripDay {
+  value: DayNumber;
+  label: string;
+  title: string;
+}
+
+const lastDayOf = (blocks: Block[]) => blocks.reduce((max, b) => Math.max(max, b.day), 0);
+
+/** Các ngày của chuyến. Không bao giờ ít hơn ngày lớn nhất đang có mốc, để mốc không bị ẩn mất. */
+export function tripDays(titles: string[] | undefined, blocks: Block[]): TripDay[] {
+  const names = titles ?? DEFAULT_DAY_TITLES;
+  return Array.from({ length: Math.max(1, names.length, lastDayOf(blocks)) }, (_, i) => ({
+    value: i + 1,
+    label: dayLabel(i + 1),
+    title: names[i] || dayLabel(i + 1),
+  }));
+}
+
+/** Chỉ bỏ được ngày cuối khi chưa có mốc nào */
+export function canRemoveLastDay(days: TripDay[], blocks: Block[]): boolean {
+  return days.length > 1 && lastDayOf(blocks) < days.length;
+}
+
+/** Số thứ tự các ngày có thể có mốc: [0 (trước chuyến), 1, 2, …] */
+export function dayNumbers(blocks: Block[]): DayNumber[] {
+  return Array.from({ length: lastDayOf(blocks) + 1 }, (_, i) => i);
+}
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   food: 'Ăn uống',

@@ -14,7 +14,7 @@ import { DirectionsDialog } from '../DirectionsDialog/DirectionsDialog';
 import styles from './ScheduleList.module.scss';
 import type { ScheduleListProps } from './ScheduleList.type';
 
-export function ScheduleList({ blocks, memberCount, pendingIds, showExplore = true }: ScheduleListProps) {
+export function ScheduleList({ blocks, memberCount, pendingIds, showExplore = true, emptyText = 'Đã xong hết các mốc trong ngày này.' }: ScheduleListProps) {
   const directions = useDirections();
   const isLeader = useIsLeader();
   const [completing, setCompleting] = useState<Block | null>(null);
@@ -22,7 +22,7 @@ export function ScheduleList({ blocks, memberCount, pendingIds, showExplore = tr
   const { toast, show } = useToast();
 
   if (blocks.filter((b) => showExplore || !isExplore(b)).length === 0) {
-    return <p className={styles.empty}>Đã xong hết các mốc trong ngày này.</p>;
+    return <p className={styles.empty}>{emptyText}</p>;
   }
 
   return (

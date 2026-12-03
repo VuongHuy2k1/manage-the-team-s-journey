@@ -53,7 +53,7 @@ export function TripInfoSheet({ open, onClose }: TripInfoSheetProps) {
       }
     >
       <FormField label="Tên chuyến" htmlFor="trip-name" error={error || undefined}>
-        <Input id="trip-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Đà Lạt 3N2Đ" />
+        <Input id="trip-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Đà Lạt" />
       </FormField>
       <FormField label="Dòng mô tả" htmlFor="trip-sub" hint="Ví dụ: tuyến xe, ngày đi – ngày về. Số người tự cập nhật.">
         <Input id="trip-sub" value={subtitle} maxLength={80} onChange={(e) => setSubtitle(e.target.value)} placeholder="Ví dụ: An Sương ⇄ Đà Lạt" />

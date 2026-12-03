@@ -4,9 +4,9 @@ import { useMemo } from 'react';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { useIsLeader } from '@/modules/member/hooks/useIsLeader.hook';
 import { undoCompletion } from '@/core/store/trip.actions';
-import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
+import type { Block } from '@/modules/schedule/schedule.type';
 import { useTripMode } from '@/modules/schedule/hooks/useTripMode.hook';
-import { dayLabel, estimatePerPerson, isExplore, rangePerPerson, sortBlocks } from '@/modules/schedule/utils/schedule.utils';
+import { dayLabel, dayNumbers, estimatePerPerson, isExplore, rangePerPerson, sortBlocks } from '@/modules/schedule/utils/schedule.utils';
 import type { Completion } from '../completion.type';
 import { variance } from '../utils/variance.utils';
 
@@ -36,7 +36,7 @@ export function useCompleted() {
         return { block, completion, estimatePerPerson: est, actualPerPerson: actual, diff: variance(est, actual).diff };
       });
 
-    const groups = ([0, 1, 2, 3] as DayNumber[])
+    const groups = dayNumbers(state.schedule)
       // Giữ cả mốc khám phá trong danh sách; Thư giãn chỉ thu gọn lại (hidden) để không giật khi đổi chế độ
       .map((day) => {
         const dayRows = rows.filter((r) => r.block.day === day).map((r) => ({ ...r, hidden: !exploring && isExplore(r.block) }));

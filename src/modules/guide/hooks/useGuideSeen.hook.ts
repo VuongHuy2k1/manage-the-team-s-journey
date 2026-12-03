@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Tăng số này khi hướng dẫn có nội dung mới để nút rung lại cho mọi người */
-export const GUIDE_VERSION = 2;
+export const GUIDE_VERSION = 3;
 
 const key = (uid: string) => `dalat.guideSeen.${uid}`;
 const muteKey = (uid: string) => `dalat.guideMute.${uid}`;

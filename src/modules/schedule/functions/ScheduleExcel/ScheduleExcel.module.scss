@@ -1,0 +1,11 @@
+@use 'tokens' as *;
+
+.actions { display: flex; gap: 8px; > * { flex: 1; } }
+.file { display: none; }
+.header { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.heading { font-size: 18px; font-weight: 800; }
+.sub { font-size: 12px; color: $muted; overflow-wrap: anywhere; }
+.summary { margin: 0; font-size: 14px; font-weight: 700; }
+.warn { margin: 0; padding: 10px 12px; border-radius: $radius-md; background: $accent-soft; color: $accent-ink; font-size: 13px; }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.errors { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: $danger; }

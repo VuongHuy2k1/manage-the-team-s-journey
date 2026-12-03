@@ -1,9 +1,9 @@
 {
   "name": "dalat-trip",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "author": "Nhân Nguyễn",
-  "description": "Sổ tay hành trình nhóm Đà Lạt 3N2Đ: lịch trình, đề xuất đổi lịch, duyệt, hoàn thành và quỹ chi phí.",
+  "description": "Sổ tay hành trình nhóm: lịch trình, đề xuất đổi lịch, duyệt, hoàn thành và quỹ chi phí.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,7 +19,9 @@
     "leaflet": "^1.9.4",
     "next": "14.2.15",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "read-excel-file": "^9.3.20",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.12",

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { PlacePicker } from '@/modules/schedule/functions/PlacePicker/PlacePicker';
-import { CATEGORY_OPTIONS, TRIP_DAYS } from '@/modules/schedule/utils/schedule.utils';
+import { useTripDays } from '@/modules/schedule/hooks/useTripDays.hook';
+import { CATEGORY_OPTIONS } from '@/modules/schedule/utils/schedule.utils';
 import type { Category, DayNumber } from '@/modules/schedule/schedule.type';
 import {
   AmountInput,
@@ -23,6 +24,7 @@ import type { BlockEditorSheetProps } from './BlockEditorSheet.type';
 export function BlockEditorSheet({ open, block, defaultDay, memberCount, onClose, onSave, onDelete, existing = [], onEditExisting }: BlockEditorSheetProps) {
   const form = useBlockForm(open, block, defaultDay);
   const { fields: f, set, errors } = form;
+  const days = useTripDays();
   const [picking, setPicking] = useState(false);
   /** Người dùng đã chọn "vẫn lưu" dù trùng giờ */
   const [allowClash, setAllowClash] = useState(false);
@@ -78,7 +80,7 @@ export function BlockEditorSheet({ open, block, defaultDay, memberCount, onClose
         </FormField>
         <FormField label="Ngày" htmlFor="f-day">
           <select id="f-day" className={styles.select} value={f.day} onChange={(e) => set.setDay(Number(e.target.value) as DayNumber)}>
-            {TRIP_DAYS.map((d) => (
+            {days.map((d) => (
               <option key={d.value} value={d.value}>{d.label}</option>
             ))}
           </select>

@@ -6,7 +6,7 @@ import type { Completion } from '@/modules/completion/completion.type';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 import type { Member } from '@/modules/member/member.type';
 import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
-import { blocksOfDay, estimateGroup, mainBlocks } from '@/modules/schedule/utils/schedule.utils';
+import { blocksOfDay, dayNumbers, estimateGroup, mainBlocks } from '@/modules/schedule/utils/schedule.utils';
 import type { ExtraExpense } from '../fund.type';
 
 export type PayKind = 'fund' | 'advance' | 'self';
@@ -38,8 +38,6 @@ export interface Payer {
   count: number;
 }
 
-const DAYS: DayNumber[] = [0, 1, 2, 3];
-
 /** Tổng kết chi phí thực tế: theo ngày, ngoài lịch trình, theo cách trả, ai ứng trước */
 export function useActual() {
   const { schedule, completions, members, removedMembers, fund } = useTripState();
@@ -49,7 +47,7 @@ export function useActual() {
     const byId = indexMembers([...members, ...removedMembers]);
     const plannedById = Object.fromEntries((fund.planned ?? []).map((p) => [p.id, p]));
 
-    const days: ActualDay[] = DAYS.map((day) => {
+    const days: ActualDay[] = dayNumbers(schedule).map((day) => {
       const rows = mainBlocks(blocksOfDay(schedule, day))
         .filter((b) => completions[b.id])
         .map((block) => ({ block, completion: completions[block.id], estimate: estimateGroup(block, n) }));

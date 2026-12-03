@@ -8,4 +8,6 @@ export interface ScheduleListProps {
   pendingIds: Set<string>;
   /** false: thu gọn các mốc khám phá (chế độ Thư giãn) */
   showExplore?: boolean;
+  /** Chữ hiện khi không còn mốc nào */
+  emptyText?: string;
 }

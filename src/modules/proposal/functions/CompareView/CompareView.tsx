@@ -1,6 +1,6 @@
 'use client';
 
-import { TRIP_DAYS, blocksOfDay } from '@/modules/schedule/utils/schedule.utils';
+import { blocksOfDay, tripDays } from '@/modules/schedule/utils/schedule.utils';
 import { SegmentedControl, cx } from '@/modules/ui-core';
 import { ChangeItem } from '../../components/ChangeItem/ChangeItem';
 import { DiffSummary } from '../../components/DiffSummary/DiffSummary';
@@ -20,7 +20,7 @@ export function CompareView({ mode, onModeChange }: CompareViewProps) {
     return <p className={styles.empty}>Bản nháp chưa khác gì lịch gốc. Quay lại để kéo thả hoặc sửa khối.</p>;
   }
 
-  const touchedDays = TRIP_DAYS.filter((day) => d.dayHasChanges(day.value));
+  const touchedDays = tripDays(undefined, [...d.base, ...d.blocks]).filter((day) => d.dayHasChanges(day.value));
 
   return (
     <div className={styles.view}>

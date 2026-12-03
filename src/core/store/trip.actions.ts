@@ -6,6 +6,8 @@ import type { Change, VoteValue } from '@/modules/proposal/proposal.type';
 import { diffSchedules } from '@/modules/proposal/utils/diff.utils';
 import { applyChanges, currentVersionNumber } from '@/modules/proposal/utils/version.utils';
 import type { Block, Estimate } from '@/modules/schedule/schedule.type';
+import { MAX_TRIP_DAYS, canRemoveLastDay, tripDays } from '@/modules/schedule/utils/schedule.utils';
+import { mergeImported } from '@/modules/schedule/utils/scheduleExcel.utils';
 import { SEED_SCHEDULE, SEED_SCHEDULE_VERSION } from '../data/seed.data';
 import { getFirebase } from '../firebase/firebase.client';
 import { PATHS } from '../firebase/firebase.paths';
@@ -226,6 +228,35 @@ export function deleteBlock(blockId: string) {
           type: 'edit',
           at: nowISO(),
           title: `Xoá mục: ${block.title}`,
+          proposedBy: s.currentMemberId,
+          decidedBy: s.currentMemberId,
+          changes,
+          schedule,
+        },
+        ...s.versions,
+      ],
+    };
+  });
+}
+
+/** Nhóm trưởng thay lịch bằng file Excel (ghi vào lịch sử, khôi phục lại được) */
+export function importSchedule(imported: Block[]) {
+  return update((s) => {
+    if (!isLeader(s) || imported.length === 0) return s;
+    const schedule = mergeImported(s.schedule, imported, new Set(Object.keys(s.completions)));
+    const changes = diffSchedules(s.schedule, schedule, s.members.length);
+    if (changes.length === 0) return s;
+    const ids = new Set(schedule.map((b) => b.id));
+    return {
+      ...s,
+      schedule,
+      pendingCompletions: s.pendingCompletions.filter((p) => ids.has(p.blockId)),
+      versions: [
+        {
+          number: currentVersionNumber(s.versions) + 1,
+          type: 'edit',
+          at: nowISO(),
+          title: 'Nhập lịch từ Excel',
           proposedBy: s.currentMemberId,
           decidedBy: s.currentMemberId,
           changes,
@@ -589,6 +620,24 @@ export function updateTripInfo(info: { name: string; subtitle: string }) {
     const name = info.name.trim().slice(0, 40);
     if (!isLeader(s) || !name) return s;
     return { ...s, info: { name, subtitle: info.subtitle.trim().slice(0, 80) } };
+  });
+}
+
+/** Nhóm trưởng thêm một ngày vào cuối chuyến. day là số ngày mới, để hai người bấm cùng lúc không thêm hai ngày. */
+export function addTripDay(title: string, day: number) {
+  return update((s) => {
+    const days = tripDays(s.days, s.schedule);
+    if (!isLeader(s) || day !== days.length + 1 || day > MAX_TRIP_DAYS) return s;
+    return { ...s, days: [...days.map((d) => d.title), title.trim().slice(0, 60)] };
+  });
+}
+
+/** Nhóm trưởng bỏ ngày cuối khi ngày đó chưa có mốc */
+export function removeLastTripDay(day: number) {
+  return update((s) => {
+    const days = tripDays(s.days, s.schedule);
+    if (!isLeader(s) || day !== days.length || !canRemoveLastDay(days, s.schedule)) return s;
+    return { ...s, days: days.slice(0, -1).map((d) => d.title) };
   });
 }
 

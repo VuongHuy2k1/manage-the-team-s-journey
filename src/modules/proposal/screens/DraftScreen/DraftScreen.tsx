@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ROUTES } from '@/core/config/routes.config';
-import { TRIP_DAYS } from '@/modules/schedule/utils/schedule.utils';
+import { useTripDays } from '@/modules/schedule/hooks/useTripDays.hook';
 import type { DayNumber } from '@/modules/schedule/schedule.type';
 import { AppHeader, Badge, Button, ConfirmDialog, DayTabs, MoneyText, useDisclosure } from '@/modules/ui-core';
 import { DraftBoard } from '../../functions/DraftBoard/DraftBoard';
@@ -16,7 +16,9 @@ export function DraftScreen() {
   const draft = useDraft();
   const { currentMemberId } = useTripState();
   const guide = useDraftGuide(currentMemberId);
-  const [day, setDay] = useState<Exclude<DayNumber, 0>>(1);
+  const days = useTripDays();
+  const [pickedDay, setDay] = useState<DayNumber>(1);
+  const day = Math.min(pickedDay, days.length);
   const discardDialog = useDisclosure();
   const count = draft.changes.length;
 
@@ -34,7 +36,7 @@ export function DraftScreen() {
           </span>
         }
       >
-        <DayTabs tone="onLight" value={day} onChange={(d) => setDay(d as Exclude<DayNumber, 0>)} options={TRIP_DAYS.map((d) => ({ ...d, dot: draft.dayHasChanges(d.value) }))} />
+        <DayTabs tone="onLight" value={day} onChange={setDay} options={days.map((d) => ({ ...d, dot: draft.dayHasChanges(d.value) }))} />
       </AppHeader>
 
       <main className={styles.main}>

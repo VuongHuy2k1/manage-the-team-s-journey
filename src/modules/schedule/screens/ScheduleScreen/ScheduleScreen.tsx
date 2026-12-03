@@ -11,10 +11,10 @@ import { DayHeader } from '../../components/DayHeader/DayHeader';
 import { modeScopeLabel, rangeText } from '../../utils/schedule.utils';
 import { ScheduleTemplate } from '../../components/ScheduleTemplate/ScheduleTemplate';
 import { ScheduleList } from '../../functions/ScheduleList/ScheduleList';
+import { TripDaysButton } from '../../functions/TripDaysButton/TripDaysButton';
 import { TripTitleEdit } from '../../functions/TripTitleEdit/TripTitleEdit';
 import { useTripInfo } from '../../hooks/useTripInfo.hook';
 import { useSchedule } from '../../hooks/useSchedule.hook';
-import type { DayNumber } from '../../schedule.type';
 import styles from './ScheduleScreen.module.scss';
 
 export function ScheduleScreen() {
@@ -38,7 +38,7 @@ export function ScheduleScreen() {
             <AccountMenu />
           }
         >
-          <DayTabs options={s.days} value={s.day} onChange={(d) => s.setDay(d as Exclude<DayNumber, 0>)} />
+          <DayTabs options={s.days} value={s.day} onChange={s.setDay} trailing={<TripDaysButton onAdded={s.setDay} />} />
         </AppHeader>
       }
       notices={
@@ -131,7 +131,7 @@ export function ScheduleScreen() {
         </span>
         {(s.exploring || s.exploreCount > 0) && <span className={styles.modeHintAction}>{s.exploring ? 'Ẩn' : 'Xem'}</span>}
       </button>
-      <ScheduleList blocks={s.listBlocks} showExplore={s.exploring} memberCount={s.memberCount} pendingIds={s.pendingIds} />
+      <ScheduleList blocks={s.listBlocks} showExplore={s.exploring} memberCount={s.memberCount} pendingIds={s.pendingIds} emptyText={s.doneCount > 0 ? undefined : 'Ngày này chưa có mốc nào.'} />
     </ScheduleTemplate>
   );
 }

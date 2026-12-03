@@ -6,7 +6,7 @@ import type { Completion } from '@/modules/completion/completion.type';
 import type { Member } from '@/modules/member/member.type';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
-import { blocksOfDay, isExplore, rangePerPerson, sumRangePerPerson } from '@/modules/schedule/utils/schedule.utils';
+import { blocksOfDay, dayNumbers, isExplore, rangePerPerson, sumRangePerPerson } from '@/modules/schedule/utils/schedule.utils';
 
 export interface CheckinRow {
   block: Block;
@@ -40,8 +40,6 @@ export interface CheckinPayer {
   qr: string | null;
 }
 
-const DAYS: DayNumber[] = [1, 2, 3];
-
 /**
  * Chi phí riêng nhóm khám phá: chỉ để tham khảo cho người đi, không tính vào quỹ chung.
  * Dự trù ai cũng xem được; thực tế thì nhóm trưởng thấy hết, thành viên chỉ thấy khoản mình có đi.
@@ -56,7 +54,7 @@ export function useCheckinCosts() {
     const ghost = (id: string): Member => byId[id] ?? ({ id, name: 'Ai đó', color: '#A3AEC7', avatar: null } as Member);
     const qrOf = (id?: string) => (id ? fund.payerQrs?.[id] ?? null : null);
 
-    const allDays: CheckinDay[] = DAYS.map((day) => {
+    const allDays: CheckinDay[] = dayNumbers(schedule).slice(1).map((day) => {
       const rows: CheckinRow[] = blocksOfDay(schedule, day)
         .filter(isExplore)
         .map((block) => {

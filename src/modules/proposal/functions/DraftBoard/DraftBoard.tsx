@@ -10,7 +10,7 @@ import { Badge, Button, Icon, cx } from '@/modules/ui-core';
 import { useDraft } from '../../hooks/useDraft.hook';
 import { DAY_DROP_PREFIX, useDragReorder } from '../../hooks/useDragReorder.hook';
 import { DayDropZone } from '../../components/DayDropZone/DayDropZone';
-import { TRIP_DAYS } from '@/modules/schedule/utils/schedule.utils';
+import { useTripDays } from '@/modules/schedule/hooks/useTripDays.hook';
 import type { ChangeKind } from '../../proposal.type';
 import { BlockEditorSheet } from '../BlockEditorSheet/BlockEditorSheet';
 import styles from './DraftBoard.module.scss';
@@ -63,6 +63,7 @@ function SortableRow({ block, memberCount, kind, oldTime, lifted, demo, onSelect
 
 export function DraftBoard({ day, onDayChange, demo }: DraftBoardProps) {
   const draft = useDraft();
+  const days = useTripDays();
   const blocks = draft.dayBlocks(day);
   const ids = blocks.map((b) => b.id);
   const [movedNote, setMovedNote] = useState<string | null>(null);
@@ -117,7 +118,7 @@ export function DraftBoard({ day, onDayChange, demo }: DraftBoardProps) {
           <div className={styles.dropBar}>
             <span className={styles.dropTitle}>Thả vào để chuyển sang ngày khác</span>
             <div className={styles.dropZones}>
-              {TRIP_DAYS.filter((d) => d.value !== day).map((d) => (
+              {days.filter((d) => d.value !== day).map((d) => (
                 <DayDropZone key={d.value} day={d.value} label={d.label} count={draft.dayBlocks(d.value).length} />
               ))}
             </div>

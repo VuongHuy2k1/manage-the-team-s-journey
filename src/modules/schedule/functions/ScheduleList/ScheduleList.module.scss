@@ -4,13 +4,15 @@
   /* Dùng margin thay cho gap để mốc thu gọn không chừa khoảng trống */
   > li {
     display: grid;
+    /* Cột co được theo màn hình, chữ dài không đẩy thẻ tràn ngang */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr;
     margin-top: 8px;
     transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.25s ease;
     &:first-child { margin-top: 0; }
   }
 }
-.fold { min-height: 0; }
+.fold { min-width: 0; min-height: 0; }
 /* Mốc check-in luôn cắt phần thừa để lúc mở / thu không đè lên mốc khác */
 .subItem > .fold { overflow: hidden; }
 /* Thư giãn: mốc check-in thu gọn mượt thay vì biến mất đột ngột */
@@ -22,7 +24,8 @@
   &::before { opacity: 0; }
 }
 .empty { margin: 0; padding: 20px 16px; text-align: center; color: $muted; background: $surface; border: 1px dashed $subtle; border-radius: $radius-lg; }
-.navBtn { color: $primary; background: $primary-soft; width: 36px; min-height: 36px; border-radius: 10px; margin-right: 4px; }
+/* Lặp class để luôn thắng kiểu mặc định của Button, không phụ thuộc thứ tự nạp CSS */
+.navBtn.navBtn { color: $primary; background: $primary-soft; width: 36px; min-height: 36px; border-radius: 10px; margin-right: 4px; }
 
 /* Lịch phụ thụt vào, có đường nối với mốc chính phía trên */
 .subItem {
@@ -39,5 +42,5 @@
     border-bottom: 2px solid color-mix(in srgb, var(--c-explore) 45%, transparent);
     border-bottom-left-radius: 8px;
   }
-  .navBtn { width: 32px; min-height: 32px; color: var(--c-explore-ink); background: var(--c-explore-soft); }
+  .navBtn.navBtn { width: 32px; min-height: 32px; color: var(--c-explore-ink); background: var(--c-explore-soft); }
 }

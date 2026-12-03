@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export interface DayTabOption {
   value: number;
   label: string;
@@ -11,4 +13,6 @@ export interface DayTabsProps {
   onChange: (value: number) => void;
   /** onBrand: trên nền xanh · onLight: trên nền trắng */
   tone?: 'onBrand' | 'onLight';
+  /** Nút phụ sau các ngày, ví dụ thêm ngày */
+  trailing?: ReactNode;
 }

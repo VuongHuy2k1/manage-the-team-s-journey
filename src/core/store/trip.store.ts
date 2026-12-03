@@ -37,6 +37,8 @@ export interface TripState {
   fund: Fund;
   /** Chưa sửa lần nào thì dùng giá trị mặc định trong trip.config */
   info?: TripInfo;
+  /** Tên từng ngày theo thứ tự, chưa thêm ngày lần nào thì dùng 3 ngày mặc định */
+  days?: string[];
   /** Bản lịch mẫu đã nạp (SEED_SCHEDULE_VERSION), chưa nạp thì không có */
   scheduleSeed?: number;
   /** Thông báo của nhóm trưởng, mới nhất ở đầu */
@@ -44,9 +46,9 @@ export interface TripState {
 }
 
 /** Phần dữ liệu chung lưu ở document trips/{tripId} */
-export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info' | 'scheduleSeed' | 'announcements'>;
+export type TripDoc = Pick<TripState, 'schemaVersion' | 'schedule' | 'versions' | 'requests' | 'completions' | 'pendingCompletions' | 'fund' | 'info' | 'days' | 'scheduleSeed' | 'announcements'>;
 
-const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info', 'scheduleSeed', 'announcements'];
+const DOC_KEYS: (keyof TripDoc)[] = ['schemaVersion', 'schedule', 'versions', 'requests', 'completions', 'pendingCompletions', 'fund', 'info', 'days', 'scheduleSeed', 'announcements'];
 
 export interface SyncMeta {
   configured: boolean;
