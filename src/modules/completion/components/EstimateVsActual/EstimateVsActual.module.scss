@@ -62,7 +62,8 @@
 .foot {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  /* Luôn một dòng ở cả 2 chế độ để thẻ không đổi chiều cao (giật) khi chuyển */
+  flex-wrap: nowrap;
   gap: 6px;
   padding-top: 10px;
   border-top: 1px solid $line-soft;
@@ -70,8 +71,9 @@
   color: $muted;
   svg { flex: none; color: $primary; }
 }
-/* Không bẻ chữ giữa cụm: hẹp quá thì cả cụm xuống dòng */
-.remaining, .scope { white-space: nowrap; }
+/* Không bẻ chữ; màn quá hẹp thì nhãn bị rút gọn bằng dấu … thay vì xuống dòng */
+.remaining, .scope { white-space: nowrap; flex: none; }
+.footLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .checkin {
   margin: 0;

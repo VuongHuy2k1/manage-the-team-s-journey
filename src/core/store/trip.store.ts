@@ -86,6 +86,10 @@ const listeners = new Set<() => void>();
 let started = false;
 let memberUnsub: Unsubscribe | null = null;
 let tripUnsubs: Unsubscribe[] = [];
+/** Lần thử mở lại kết nối chuyến đi khi server tạm từ chối (vừa tạo hồ sơ, rules chưa thấy) */
+let tripRetry = 0;
+let tripRetryTimer: ReturnType<typeof setTimeout> | null = null;
+const TRIP_RETRY_MAX = 4;
 let creatingTrip = false;
 /** Số thay đổi đang gửi; trong lúc đó giữ giao diện theo bản trên máy để không nháy về số cũ */
 let pendingMutations = 0;
@@ -122,8 +126,31 @@ function pickDoc(s: TripState): TripDoc {
 }
 
 function stopTrip() {
+  if (tripRetryTimer) clearTimeout(tripRetryTimer);
+  tripRetryTimer = null;
   tripUnsubs.forEach((u) => u());
   tripUnsubs = [];
+}
+
+/**
+ * Kết nối Firestore bị lỗi thì chết hẳn, không tự nối lại.
+ * Bị từ chối quyền ngay sau khi vừa vào nhóm thường là do server chưa kịp thấy hồ sơ:
+ * đóng hết rồi mở lại sau một lúc, quá số lần thì mới báo lỗi.
+ */
+function onTripListenError(label: string, uid: string, e: unknown) {
+  const code = (e as { code?: string })?.code ?? '';
+  if (code.includes('permission-denied') && tripRetry < TRIP_RETRY_MAX && meta.uid === uid) {
+    tripRetry += 1;
+    console.warn(`[${label}] bị từ chối, thử lại lần ${tripRetry}`);
+    stopTrip();
+    tripRetryTimer = setTimeout(() => {
+      tripRetryTimer = null;
+      if (meta.uid === uid && meta.membership === 'member') startTrip(uid);
+    }, 600 * tripRetry);
+    return;
+  }
+  console.error(`[${label}]`, e);
+  patchMeta({ trip: 'error' });
 }
 
 function friendlyError(error: unknown): string {
@@ -162,9 +189,10 @@ function startTrip(uid: string) {
           removedMembers: all.filter((m) => m.removed),
           leaderIds: active.filter((m) => m.role === 'leader').map((m) => m.id),
         });
+        tripRetry = 0;
         patchMeta({ membersReady: true });
       },
-      (e) => { console.error('[members]', e); patchMeta({ trip: 'error' }); },
+      (e) => onTripListenError('members', uid, e),
     ),
   );
 
@@ -184,7 +212,7 @@ function startTrip(uid: string) {
         else patchState(pickDoc({ ...state, ...serverDoc }));
         if (meta.trip !== 'ready') patchMeta({ trip: 'ready' });
       },
-      (e) => { console.error('[trip]', e); patchMeta({ trip: 'error' }); },
+      (e) => onTripListenError('trip', uid, e),
     ),
   );
 
@@ -207,6 +235,7 @@ function handleUser(user: User | null) {
     patchMeta({ ...INITIAL_META, auth: 'signedOut' });
     return;
   }
+  tripRetry = 0;
   state = { ...createEmptyState(), currentMemberId: user.uid };
   patchMeta({ ...INITIAL_META, auth: 'signedIn', uid: user.uid });
 
@@ -227,6 +256,9 @@ function handleUser(user: User | null) {
         return;
       }
       patchMeta({ membership: 'member', me });
+      // Hồ sơ vừa tạo mà chưa lên tới server: chờ server xác nhận rồi mới đọc dữ liệu chung,
+      // nếu không rules sẽ từ chối (chưa là thành viên) và màn hình kẹt tới khi tải lại trang
+      if (snap.metadata.hasPendingWrites) return;
       startTrip(user.uid);
       if (meta.trip === 'missing' && me.role === 'leader') void createTripIfMissing(user.uid);
     },

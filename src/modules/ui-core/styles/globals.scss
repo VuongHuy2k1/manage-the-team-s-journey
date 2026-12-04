@@ -198,7 +198,8 @@ input[type='checkbox']:checked { animation: check-pop 0.28s ease-out; }
 
 /* ---------- Màn chờ (TripLoader): hình nhúng dạng markup nên dùng class toàn cục ---------- */
 
-.tl-globe{transform-box:view-box;transform-origin:160px 160px;animation:tl-globe 14s linear infinite}
+/* Quả cầu là thẻ HTML riêng: xoay bằng transform trên GPU, không phụ thuộc luồng chính */
+.tl-globe{transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;animation:tl-globe 14s linear infinite}
 .tl-mark{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);animation:tl-pop 14s ease-in-out infinite}
 .tl-van{transform-box:fill-box;transform-origin:50% 100%;animation:tl-bob .42s ease-in-out infinite alternate}
 .tl-wheel{transform-box:fill-box;transform-origin:center;animation:tl-spin .45s linear infinite}
