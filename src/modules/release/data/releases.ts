@@ -15,6 +15,17 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-07',
+    title: 'Sửa tiền & người tham gia',
+    items: [
+      { icon: 'edit', title: 'Sửa mốc đã xong', text: 'Đã xong → nút bút chì cạnh mốc.' },
+      { icon: 'coin', title: 'Sửa lại số tiền', text: 'Quỹ tự cộng / trừ phần chênh.' },
+      { icon: 'users', title: 'Chọn ai có tham gia', text: 'Ngay lúc tick xong, mặc định cả nhóm.' },
+      { icon: 'arrow-down-right', title: 'Vắng thì được hoàn quỹ', text: 'Xem ở Hoá đơn → Được nhận lại.' },
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-03',
     title: 'Thông báo trên màn hình chính',

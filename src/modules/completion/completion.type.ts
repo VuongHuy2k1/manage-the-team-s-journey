@@ -15,6 +15,8 @@ export interface Completion {
   exploreHeadcount?: number;
   /** Mốc nhóm khám phá: những thành viên có đi (gồm cả người trả) */
   exploreMembers?: string[];
+  /** Mốc chung: những thành viên có tham gia (chia tiền cho họ). Không có = cả nhóm */
+  participants?: string[];
   confirmedBy: string;
   at: string;
 }
@@ -22,5 +24,7 @@ export interface Completion {
 export interface PendingCompletion {
   blockId: string;
   requestedBy: string;
+  /** Thành viên báo xong có thể chọn trước ai tham gia (không có = cả nhóm) */
+  participants?: string[];
   at: string;
 }

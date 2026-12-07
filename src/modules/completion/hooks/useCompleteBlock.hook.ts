@@ -25,6 +25,12 @@ export function useCompleteBlock(block: Block | null) {
   const [explorePaidBy, setExplorePaidBy] = useState(state.currentMemberId);
   const [exploreMembers, setExploreMembers] = useState<string[]>([]);
   const [explorePayMode, setExplorePayMode] = useState<'advance' | 'self'>('advance');
+  /** Mốc chung: ai có tham gia, mặc định cả nhóm */
+  const [participants, setParticipants] = useState<string[]>([]);
+  const pending = block ? state.pendingCompletions.find((p) => p.blockId === block.id) : undefined;
+  const allIds = state.members.map((m) => m.id);
+  const going = participants.filter((id) => allIds.includes(id));
+  const p = Math.max(1, going.length);
   const headcount = Math.max(1, exploreMembers.length);
   /** Nhập tổng thì chia đều cho số người đi */
   const explorePerPerson = exploreUnit === 'person' ? exploreAmount : Math.round(exploreAmount / headcount);
@@ -44,14 +50,16 @@ export function useCompleteBlock(block: Block | null) {
     setExplorePaidBy(state.currentMemberId);
     setExploreMembers([state.currentMemberId]);
     setExplorePayMode('advance');
+    // Thành viên đã chọn trước khi báo xong thì dùng lại, không thì cả nhóm
+    setParticipants(pending?.participants ?? state.members.map((m) => m.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [block?.id]);
 
   const derived = useMemo(() => {
     const estPerPerson = block ? estimatePerPerson(block, n) : null;
     const estGroup = block ? estimateGroup(block, n) : null;
-    const actualTotal = unit === 'group' ? amount : amount * n;
-    const actualPerPerson = Math.round(actualTotal / n);
+    const actualTotal = unit === 'group' ? amount : amount * p;
+    const actualPerPerson = Math.round(actualTotal / p);
     const fromFund = payMethod === 'fund';
     return {
       estPerPerson,
@@ -63,9 +71,7 @@ export function useCompleteBlock(block: Block | null) {
       fundAfter: fromFund ? state.fund.balance - actualTotal : state.fund.balance,
       fromFund,
     };
-  }, [block, n, unit, amount, payMethod, state.fund.balance]);
-
-  const pending = block ? state.pendingCompletions.find((p) => p.blockId === block.id) : undefined;
+  }, [block, n, p, unit, amount, payMethod, state.fund.balance]);
 
   return {
     isLeader,
@@ -95,6 +101,11 @@ export function useCompleteBlock(block: Block | null) {
       setExploreMembers((cur) => (cur.includes(id) ? cur : [...cur, id]));
     },
     exploreMembers,
+    /** Mốc chung: người tham gia */
+    participants: going,
+    toggleParticipant: (id: string) =>
+      setParticipants((cur) => (cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : [...cur, id])),
+    selectAllParticipants: () => setParticipants(allIds),
     explorePayMode,
     setExplorePayMode,
     /** Bật / tắt một người đi; không bỏ được người trả */
@@ -120,8 +131,9 @@ export function useCompleteBlock(block: Block | null) {
         explorePaidBy: explore ? explorePaidBy : undefined,
         exploreMembers: explore ? exploreMembers : undefined,
         explorePayMode: explore ? explorePayMode : undefined,
+        participants: explore ? undefined : going,
       });
     },
-    request: () => block && requestCompletion(block.id, state.currentMemberId),
+    request: () => block && requestCompletion(block.id, state.currentMemberId, explore ? undefined : going),
   };
 }

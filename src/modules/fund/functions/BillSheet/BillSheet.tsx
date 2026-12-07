@@ -119,7 +119,7 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
 
             <section>
               <h3 className={styles.h3}>
-                <Icon name="users" size={14} /> Chi phí chung (chia đều)
+                <Icon name="users" size={14} /> Chi phí chung (chia người tham gia)
                 <span className={styles.h3Sum}>{formatK(bill.groupTotal)}</span>
               </h3>
               {bill.groupItems.length === 0 ? (
@@ -164,7 +164,7 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
                 <Icon name="coin" size={14} /> Chưa nộp: {bill.fundDue.map((f) => `${f.title.replace('Nộp quỹ: ', '')} ${formatK(f.share)}`).join(' · ')}
               </p>
             )}
-            <p className={styles.note}>Chi phí chung chia đều cho {b.memberCount} người. Khoản trả bằng quỹ đã nằm trong tiền nộp quỹ nên không phải trả thêm.</p>
+            <p className={styles.note}>Chi phí chung chia đều cho người có tham gia từng mốc (mặc định cả {b.memberCount} người). Khoản trả bằng quỹ đã nằm trong tiền nộp quỹ; mốc nào có người vắng thì quỹ hoàn lại cho người vắng; chỉ khi quỹ không đủ tiền hoàn thì người tham gia mới nộp bù.</p>
           </div>
         )}
       </BottomSheet>

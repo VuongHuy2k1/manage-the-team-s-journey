@@ -1,0 +1,23 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.heading { font-weight: 700; }
+.note { margin: 0 0 8px; font-size: 13px; color: $muted; }
+.actions { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.people { display: flex; flex-wrap: wrap; gap: 6px; }
+.person {
+  @include reset-button;
+  @include focus-ring;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 52px;
+  font-size: 11px;
+  color: $muted;
+  border-radius: $radius-sm;
+  padding: 4px;
+  &[aria-pressed='true'] { color: $ink; font-weight: 700; }
+}
+.off { opacity: 0.45; }
+.summary { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }

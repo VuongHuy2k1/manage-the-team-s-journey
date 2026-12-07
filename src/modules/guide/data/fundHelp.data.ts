@@ -39,7 +39,7 @@ export const ACTUAL_HELP: HelpTopic[] = [
     icon: 'list',
     title: 'Hoá đơn',
     items: [
-      'Hoá đơn của bạn: “Đã tiêu” = phần chi phí chung chia đều + các khoản khám phá bạn có đi.',
+      'Hoá đơn của bạn: “Đã tiêu” = phần chi phí chung các mốc bạn có tham gia + các khoản khám phá bạn có đi.',
       '“Cần trả thêm”: số tiền bạn cần chuyển cho người đã đại diện trả, hoặc tiền nộp quỹ còn thiếu.',
       'Các khoản cùng trả cho một người được gom lại và tự bù trừ hai chiều, nên chỉ cần chuyển một lần.',
       'Bấm “Xem chi tiết” để thấy từng khoản và nút QR chuyển tiền.',

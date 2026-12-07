@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { memberName } from '@/modules/member';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 import { Button, cx, formatK } from '@/modules/ui-core';
@@ -7,12 +8,14 @@ import { CompletedItem } from '../../components/CompletedItem/CompletedItem';
 import type { CompletedRow } from '../../hooks/useCompleted.hook';
 import { useCompleted } from '../../hooks/useCompleted.hook';
 import { fillText, isExplore } from '@/modules/schedule/utils/schedule.utils';
+import { ParticipantsSheet } from '../ParticipantsSheet/ParticipantsSheet';
 import styles from './CompletedList.module.scss';
 import type { CompletedListProps } from './CompletedList.type';
 
 export function CompletedList({ emptyHref }: CompletedListProps) {
   const data = useCompleted();
   const byId = indexMembers(data.members);
+  const [editing, setEditing] = useState<CompletedRow | null>(null);
 
   const payText = (row: CompletedRow) => {
     if (isExplore(row.block)) {
@@ -21,9 +24,11 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
       return `Khám phá · ${c.explorePaidBy ? `${memberName(byId, c.explorePaidBy)} trả` : 'tự trả'}${goers ? ` · ${goers} người đi` : ''}`;
     }
     const total = formatK(row.completion.actualTotal);
-    if (row.completion.payMethod === 'fund') return `Trừ quỹ ${total}`;
-    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} đại diện trả ${total}`;
-    return 'Ai nấy trả';
+    // Chỉ một phần nhóm tham gia: hiện số người chia
+    const who = row.participants.length < data.memberCount ? ` · ${row.participants.length}/${data.memberCount} người` : '';
+    if (row.completion.payMethod === 'fund') return `Trừ quỹ ${total}${who}`;
+    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} đại diện trả ${total}${who}`;
+    return `Ai nấy trả${who}`;
   };
 
   if (data.count === 0) {
@@ -53,7 +58,10 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
               diff={row.diff}
               trailing={
                 data.isLeader ? (
-                  <Button variant="ghost" size="sm" icon="refresh" aria-label={`Hoàn tác ${row.block.title}`} onClick={() => data.undo(row.block.id)} />
+                  <span className={styles.actions}>
+                    <Button variant="ghost" size="sm" icon="edit" aria-label={`Sửa tiền và người tham gia ${row.block.title}`} onClick={() => setEditing(row)} />
+                    <Button variant="ghost" size="sm" icon="refresh" aria-label={`Hoàn tác ${row.block.title}`} onClick={() => data.undo(row.block.id)} />
+                  </span>
                 ) : undefined
               }
             />
@@ -63,6 +71,7 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
           </div>
         </section>
       ))}
+      <ParticipantsSheet row={editing} onClose={() => setEditing(null)} />
     </div>
   );
 }

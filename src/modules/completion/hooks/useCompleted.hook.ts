@@ -8,11 +8,14 @@ import type { Block } from '@/modules/schedule/schedule.type';
 import { useTripMode } from '@/modules/schedule/hooks/useTripMode.hook';
 import { dayLabel, dayNumbers, estimatePerPerson, isExplore, rangePerPerson, sortBlocks } from '@/modules/schedule/utils/schedule.utils';
 import type { Completion } from '../completion.type';
+import { participantsOf } from '../utils/participants.utils';
 import { variance } from '../utils/variance.utils';
 
 export interface CompletedRow {
   block: Block;
   completion: Completion;
+  /** Mốc chung: những người cùng chia tiền (rỗng với mốc khám phá) */
+  participants: string[];
   estimatePerPerson: number | null;
   actualPerPerson: number;
   diff: number | null;
@@ -26,14 +29,16 @@ export function useCompleted() {
   const { mode, setMode, isExplore: exploring } = useTripMode();
 
   return useMemo(() => {
+    const memberIds = state.members.map((m) => m.id);
     const rows: CompletedRow[] = sortBlocks(state.schedule)
       .filter((b) => state.completions[b.id])
       .map((block) => {
         const completion = state.completions[block.id];
         const est = estimatePerPerson(block, n);
         // Mốc khám phá: hiện giá tham khảo mỗi người, không so với dự tính quỹ
-        const actual = isExplore(block) ? completion.explorePerPerson ?? 0 : Math.round(completion.actualTotal / n);
-        return { block, completion, estimatePerPerson: est, actualPerPerson: actual, diff: variance(est, actual).diff };
+        const people = isExplore(block) ? [] : participantsOf(completion, memberIds);
+        const actual = isExplore(block) ? completion.explorePerPerson ?? 0 : Math.round(completion.actualTotal / Math.max(1, people.length));
+        return { block, completion, participants: people, estimatePerPerson: est, actualPerPerson: actual, diff: variance(est, actual).diff };
       });
 
     const groups = dayNumbers(state.schedule)

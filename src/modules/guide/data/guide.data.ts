@@ -66,6 +66,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     steps: [
       'Đi xong một mốc thì bấm ô tick bên phải.',
       'Thành viên: gửi để nhóm trưởng xác nhận. Nhóm trưởng: nhập số tiền thực tế và chọn Quỹ chung, Người đại diện trả hoặc Ai nấy trả.',
+      'Khi báo xong mốc chung, chọn ai có tham gia (mặc định cả nhóm); người vắng không bị tính tiền mốc đó. Sau khi xong chỉ nhóm trưởng sửa lại được.',
       'Mốc đã xong chuyển sang màn Đã xong, có so sánh dự tính và thực tế.',
     ],
     link: { href: ROUTES.completed, label: 'Mở Đã xong' },
@@ -163,6 +164,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     steps: [
       'Duyệt / từ chối đề xuất đổi lịch, khôi phục phiên bản cũ.',
       'Xác nhận hoàn thành mốc, nhập chi phí thực tế, trừ quỹ. Với mốc khám phá: ghi ai trả, ai đi, lưu QR của người trả.',
+      'Sửa lại khi tổng kết: ở màn Đã xong bấm nút bút chì cạnh mốc để sửa số tiền thực chi (trả bằng quỹ thì quỹ tự cộng / trừ phần chênh) và bỏ chọn người không tham gia. Hoá đơn chỉ chia tiền mốc đó cho người có tham gia; mốc trả bằng quỹ thì người vắng được quỹ hoàn lại phần đã góp; quỹ không đủ tiền hoàn thì người tham gia mới nộp bù.',
       'Gửi thông báo cho cả nhóm từ màn Thông báo (có thể đánh dấu quan trọng).',
       'Nạp lịch mới khi có dải thông báo “Lịch mới… chưa được nạp” ở màn Lịch trình.',
       'Thêm ngày: bấm nút + cạnh các ngày ở màn Lịch trình. Ngày cuối chưa có mốc thì bỏ được ở cùng chỗ đó.',

@@ -169,12 +169,31 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
         </p>
       )}
 
+
+      <FormField
+        label={`Ai có tham gia? (${c.participants.length}/${c.memberCount} người)`}
+        aside={c.participants.length < c.memberCount ? <Button size="sm" variant="ghost" onClick={c.selectAllParticipants}>Chọn cả nhóm</Button> : undefined}
+        hint={c.isLeader ? 'Bỏ chọn người vắng (đến muộn, về sớm…). Sau khi xong, nhóm trưởng vẫn sửa lại được.' : 'Bỏ chọn người vắng. Nhóm trưởng sẽ xem lại khi xác nhận.'}
+      >
+        <div className={styles.people}>
+          {c.members.map((m) => {
+            const on = c.participants.includes(m.id);
+            return (
+              <button key={m.id} type="button" className={cx(styles.person, !on && styles.off)} aria-pressed={on} onClick={() => c.toggleParticipant(m.id)}>
+                <Avatar name={m.name} color={m.color} src={m.avatar} size={36} selected={on} />
+                <span>{m.name.split(' ').pop()}</span>
+              </button>
+            );
+          })}
+        </div>
+      </FormField>
+
       {c.isLeader ? (
         <>
           <FormField label="Chi phí thực tế" htmlFor="actual-amount" aside={<RoleTag label="Nhóm trưởng nhập" tone="soft" />}
             hint={
               <>
-                = <MoneyText value={c.actualPerPerson} /> mỗi người ·{' '}
+                = <MoneyText value={c.actualPerPerson} /> mỗi người{c.participants.length < c.memberCount ? ` (${c.participants.length} người)` : ''} ·{' '}
                 <b className={cx(diff !== null && diff > 0 && styles.over, diff !== null && diff < 0 && styles.under)}>{varianceText(c.variance)}</b>
               </>
             }

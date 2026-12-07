@@ -272,10 +272,22 @@ export function deleteBlock(blockId: string) {
 
 /* ---------- Hoàn thành mốc ---------- */
 
-export function requestCompletion(blockId: string, memberId: string) {
+/** Giữ lại những người còn trong nhóm; đủ cả nhóm (hoặc không còn ai) thì trả undefined = cả nhóm */
+function pickParticipants(s: TripState, memberIds?: string[]): string[] | undefined {
+  if (!memberIds) return undefined;
+  const active = new Set(s.members.map((m) => m.id));
+  const picked = [...new Set(memberIds)].filter((id) => active.has(id));
+  return picked.length === 0 || picked.length === active.size ? undefined : picked;
+}
+
+export function requestCompletion(blockId: string, memberId: string, participants?: string[]) {
   return update((s) => {
     if (s.completions[blockId] || s.pendingCompletions.some((p) => p.blockId === blockId)) return s;
-    return { ...s, pendingCompletions: [...s.pendingCompletions, { blockId, requestedBy: memberId, at: nowISO() }] };
+    const picked = pickParticipants(s, participants);
+    return {
+      ...s,
+      pendingCompletions: [...s.pendingCompletions, { blockId, requestedBy: memberId, ...(picked ? { participants: picked } : {}), at: nowISO() }],
+    };
   });
 }
 
@@ -290,6 +302,8 @@ export interface ConfirmCompletionInput {
   exploreMembers?: string[];
   /** advance: một người đại diện trả · self: ai nấy tự trả phần mình */
   explorePayMode?: 'advance' | 'self';
+  /** Mốc chung: những người có tham gia (không có = cả nhóm) */
+  participants?: string[];
 }
 
 export function confirmCompletion(blockId: string, input: ConfirmCompletionInput) {
@@ -309,7 +323,10 @@ export function confirmCompletion(blockId: string, input: ConfirmCompletionInput
           exploreMembers: [...new Set([...(input.exploreMembers ?? []), ...(paidBy ? [paidBy] : [])])],
           exploreHeadcount: Math.max(1, new Set([...(input.exploreMembers ?? []), ...(paidBy ? [paidBy] : [])]).size),
         }
-      : { actualTotal: input.actualTotal, payMethod: input.payMethod, paidBy: input.paidBy };
+      : (() => {
+          const picked = pickParticipants(s, input.participants);
+          return { actualTotal: input.actualTotal, payMethod: input.payMethod, paidBy: input.paidBy, ...(picked ? { participants: picked } : {}) };
+        })();
     const fromFund = data.payMethod === 'fund';
     return {
       ...s,
@@ -320,6 +337,47 @@ export function confirmCompletion(blockId: string, input: ConfirmCompletionInput
       pendingCompletions: s.pendingCompletions.filter((p) => p.blockId !== blockId),
       fund: fromFund ? moveFund(s, s.fund, -data.actualTotal, 'completion', `Chi: ${blockTitle(s, blockId)}`) : s.fund,
     };
+  });
+}
+
+export interface EditCompletionInput {
+  /** Những người có tham gia (mốc khám phá: người đi) */
+  memberIds: string[];
+  /** Mốc chung: tổng thực chi cả nhóm. Mốc khám phá: chi phí mỗi người đi */
+  amount: number;
+}
+
+/**
+ * Nhóm trưởng chỉnh lại một mốc đã xong khi tổng kết: số tiền thực chi và ai có tham gia
+ * (đến sớm / muộn, vắng mặt…).
+ * Mốc chung: chỉ chia tiền cho người tham gia; trả bằng quỹ thì quỹ được cộng / trừ phần chênh lệch.
+ * Mốc khám phá: sửa giá mỗi người và danh sách người đi, luôn giữ người trả.
+ */
+export function editCompletion(blockId: string, input: EditCompletionInput) {
+  return update((s) => {
+    const done = s.completions[blockId];
+    if (!isLeader(s) || !done) return s;
+    const amount = Math.max(0, Math.round(input.amount));
+    const active = new Set(s.members.map((m) => m.id));
+    const picked = [...new Set(input.memberIds)].filter((id) => active.has(id));
+    const explore = s.schedule.find((b) => b.id === blockId)?.track === 'explore';
+    if (explore) {
+      const goers = [...new Set([...picked, ...(done.explorePaidBy ? [done.explorePaidBy] : [])])];
+      const next = { ...done, explorePerPerson: amount, exploreMembers: goers, exploreHeadcount: Math.max(1, goers.length) };
+      return { ...s, completions: { ...s.completions, [blockId]: next } };
+    }
+    if (picked.length === 0) return s;
+    // Đủ cả nhóm thì bỏ trường đi để người mới vào nhóm sau vẫn được tính như cũ
+    const { participants: _old, ...rest } = done;
+    const base = { ...rest, actualTotal: amount };
+    const next = picked.length === active.size ? base : { ...base, participants: picked };
+    // Trả bằng quỹ: hoàn lại / trừ thêm phần chênh lệch, ghi vào lịch sử quỹ
+    const delta = done.actualTotal - amount;
+    const fund =
+      done.payMethod === 'fund' && delta !== 0
+        ? moveFund(s, s.fund, delta, 'completion', `Sửa chi: ${blockTitle(s, blockId)}`)
+        : s.fund;
+    return { ...s, completions: { ...s.completions, [blockId]: next }, fund };
   });
 }
 
