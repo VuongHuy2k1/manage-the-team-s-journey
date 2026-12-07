@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { loadNewSchedule } from '@/core/store/trip.actions';
+import { useEffect, useState } from 'react';
+import { applySeedPatches, loadNewSchedule } from '@/core/store/trip.actions';
 import { MAIN_NAV } from '@/core/config/nav.config';
 import { ROUTES } from '@/core/config/routes.config';
 import { AccountMenu, useIsLeader } from '@/modules/member';
@@ -22,6 +22,15 @@ export function ScheduleScreen() {
   const isLeader = useIsLeader();
   const trip = useTripInfo();
   const [confirmLoad, setConfirmLoad] = useState(false);
+  const loaded = s.listBlocks.length > 0 || s.remaining.length > 0;
+
+  // Nhóm trưởng mở lịch: tự vá các mốc lịch mẫu vừa sửa (chỉ chạy khi còn nội dung cũ)
+  useEffect(() => {
+    if (!isLeader || !loaded) return;
+    void applySeedPatches().then((ok) => {
+      if (ok) notify('Đã đổi ngày 3 sang Bảo tàng Sinh học');
+    });
+  }, [isLeader, loaded]);
 
   return (
     <ScheduleTemplate

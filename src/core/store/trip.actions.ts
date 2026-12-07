@@ -708,6 +708,52 @@ export function loadNewSchedule() {
   return resetTripData({ schedule: true, history: false, ledger: false, spending: false, fund: false });
 }
 
+/**
+ * Vá vài mốc trên lịch đang dùng theo lịch mẫu mới, không cần nạp lại cả lịch (giữ hoàn thành, quỹ).
+ * Chỉ vá khi mốc còn đúng nội dung cũ (nhóm trưởng chưa tự sửa) và chưa hoàn thành; chạy lại không đổi gì.
+ */
+const SEED_PATCHES: { title: string; when: (s: TripState) => boolean; ids: string[] }[] = [
+  {
+    title: 'Ngày 3: đổi Bảo tàng Lâm Đồng sang Bảo tàng Sinh học, sắp lại đường đi',
+    when: (s) => s.schedule.some((b) => b.id === 'b-303x' && b.title === 'Bảo tàng Lâm Đồng'),
+    ids: ['b-303x', 'b-303y'],
+  },
+];
+
+export function applySeedPatches() {
+  const s0 = tripStore.getState();
+  if (!isLeader(s0) || !SEED_PATCHES.some((p) => p.when(s0))) return Promise.resolve(false);
+  return updateSchedule((s) => {
+    if (!isLeader(s)) return s;
+    let next = s;
+    for (const patch of SEED_PATCHES) {
+      if (!patch.when(next)) continue;
+      const fresh = new Map(SEED_SCHEDULE.filter((b) => patch.ids.includes(b.id)).map((b) => [b.id, b]));
+      const schedule = next.schedule.map((b) => (fresh.has(b.id) && !next.completions[b.id] ? fresh.get(b.id)! : b));
+      const changes = diffSchedules(next.schedule, schedule, next.members.length);
+      if (changes.length === 0) continue;
+      next = {
+        ...next,
+        schedule,
+        versions: [
+          {
+            number: currentVersionNumber(next.versions) + 1,
+            type: 'edit',
+            at: nowISO(),
+            title: patch.title,
+            proposedBy: s.currentMemberId,
+            decidedBy: s.currentMemberId,
+            changes,
+            schedule,
+          },
+          ...next.versions,
+        ],
+      };
+    }
+    return next;
+  });
+}
+
 /* ---------- Thông báo của nhóm trưởng ---------- */
 
 /** Giữ tối đa chừng này thông báo để document không phình to */
