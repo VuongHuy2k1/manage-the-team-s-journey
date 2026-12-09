@@ -23,6 +23,7 @@
 .aside { display: flex; align-items: center; gap: 8px; }
 .help {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   width: 32px;
   height: 32px;

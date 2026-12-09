@@ -29,6 +29,16 @@
   cursor: pointer;
 }
 
+/* Rê chuột cho nút bấm / nút icon (chỉ máy có chuột): phủ nhẹ theo màu chữ, hợp nền sáng / tối / nền màu.
+   :where giữ độ ưu tiên thấp để nút nào có hover riêng thì hover riêng thắng. */
+@mixin hover-tint {
+  @media (hover: hover) {
+    &:where(:not(:disabled)):hover {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
+    }
+  }
+}
+
 @mixin gutter {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));

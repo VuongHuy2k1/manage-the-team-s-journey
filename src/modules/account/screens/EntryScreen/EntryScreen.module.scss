@@ -38,6 +38,7 @@
 .error { margin: 0; color: $danger; font-size: 13px; }
 .back, .link {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   min-height: 36px;
   display: inline-flex;

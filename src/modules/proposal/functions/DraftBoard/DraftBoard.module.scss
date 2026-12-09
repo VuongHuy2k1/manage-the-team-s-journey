@@ -27,6 +27,7 @@
 }
 .add {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   min-height: $touch;
   border-radius: 14px;

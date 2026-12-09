@@ -17,6 +17,7 @@
 
 .tab {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   flex: none;
   white-space: nowrap;

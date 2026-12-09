@@ -3,6 +3,7 @@
 
 .button {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   width: 30px;
   height: 30px;

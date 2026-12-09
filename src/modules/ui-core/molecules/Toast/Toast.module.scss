@@ -22,7 +22,7 @@
 
 .icon { color: #5ddbb4; }
 .message { flex: 1; min-width: 0; }
-.action { @include reset-button; @include focus-ring; font-weight: 700; color: #ffc266; min-height: 32px; }
+.action { @include reset-button; @include hover-tint; @include focus-ring; font-weight: 700; color: #ffc266; min-height: 32px; }
 
 @keyframes rise {
   from { opacity: 0; transform: translate(-50%, 8px); }

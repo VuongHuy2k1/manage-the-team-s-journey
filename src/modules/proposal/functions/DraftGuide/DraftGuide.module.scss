@@ -28,7 +28,7 @@
 }
 .top { display: flex; justify-content: space-between; align-items: center; }
 .badge { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: $primary; }
-.skip { @include reset-button; @include focus-ring; font-size: 13px; color: $muted; padding: 6px; }
+.skip { @include reset-button; @include hover-tint; @include focus-ring; font-size: 13px; color: $muted; padding: 6px; }
 .title { margin: 4px 0 0; font-size: 18px; font-weight: 800; text-wrap: balance; }
 .text { margin: 0; font-size: 14px; line-height: 1.5; color: $muted; }
 .dots { display: flex; gap: 6px; justify-content: center; padding: 4px 0; }

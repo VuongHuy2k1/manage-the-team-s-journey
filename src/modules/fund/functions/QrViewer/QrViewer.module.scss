@@ -30,7 +30,7 @@ $momo: #a50064;
   gap: 12px;
 }
 
-.close { @include reset-button; @include focus-ring; position: absolute; right: 8px; top: 8px; width: $touch; height: $touch; display: flex; align-items: center; justify-content: center; color: $muted; border-radius: $radius-md; }
+.close { @include reset-button; @include hover-tint; @include focus-ring; position: absolute; right: 8px; top: 8px; width: $touch; height: $touch; display: flex; align-items: center; justify-content: center; color: $muted; border-radius: $radius-md; }
 .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $momo; }
 .qr { width: min(80vw, 320px); aspect-ratio: 1; max-width: 100%; object-fit: contain; border: 3px solid $momo; border-radius: $radius-lg; padding: 10px; background: #fff; }
 .info { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 13px; color: $muted; text-align: center; b { color: $ink; } }

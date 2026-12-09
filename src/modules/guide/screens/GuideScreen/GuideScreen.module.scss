@@ -27,6 +27,7 @@
 }
 .chip {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   flex: none;
   display: inline-flex;

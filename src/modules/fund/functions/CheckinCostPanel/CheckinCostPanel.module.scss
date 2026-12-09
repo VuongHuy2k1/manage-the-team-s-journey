@@ -130,4 +130,4 @@
   font-size: 13px;
   span { display: inline-flex; align-items: center; gap: 6px; color: $muted; svg { color: var(--c-explore); } b { color: $ink; } }
 }
-.planAll { @include reset-button; @include focus-ring; font-size: 12px; font-weight: 700; color: var(--c-explore-ink); padding: 6px 8px; border-radius: 8px; }
+.planAll { @include reset-button; @include hover-tint; @include focus-ring; font-size: 12px; font-weight: 700; color: var(--c-explore-ink); padding: 6px 8px; border-radius: 8px; }

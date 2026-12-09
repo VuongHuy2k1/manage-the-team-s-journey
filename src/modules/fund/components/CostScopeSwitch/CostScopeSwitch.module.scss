@@ -4,6 +4,7 @@
 .group { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: $line-soft; border: 1px solid $line; }
 .option {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   flex: 1;
   min-height: 40px;

@@ -85,6 +85,7 @@
 
 .newSchedule {
   @include reset-button;
+  @include hover-tint;
   @extend %notice;
   width: 100%;
   background: $primary-soft;

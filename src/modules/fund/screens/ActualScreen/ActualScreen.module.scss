@@ -21,6 +21,7 @@
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: $line-soft; border: 1px solid $line; }
 .tab {
   @include reset-button;
+  @include hover-tint;
   @include focus-ring;
   min-height: 52px;
   display: flex;
@@ -40,7 +41,7 @@
 /* Hoá đơn của bạn */
 .billCard { background: $surface; border: 1px solid $line; border-top: 3px solid $primary; border-radius: $radius-lg; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .billHead { display: flex; align-items: center; justify-content: space-between; }
-.linkBtn { @include reset-button; @include focus-ring; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: $primary; padding: 4px; border-radius: 6px; }
+.linkBtn { @include reset-button; @include hover-tint; @include focus-ring; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: $primary; padding: 4px; border-radius: 6px; }
 .billStats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

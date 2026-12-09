@@ -19,6 +19,6 @@
   cursor: pointer;
 }
 .actions { display: flex; gap: 14px; }
-.link, .remove { @include reset-button; font-size: 13px; font-weight: 600; color: $primary; cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; }
+.link, .remove { @include reset-button; @include hover-tint; font-size: 13px; font-weight: 600; color: $primary; cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; }
 .remove { color: $muted; }
 .file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
