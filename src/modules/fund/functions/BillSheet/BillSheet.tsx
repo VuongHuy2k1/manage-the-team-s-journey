@@ -1,21 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { formatWhen } from '@/core/utils/time.utils';
 import { PAY_METHOD_LABEL } from '@/modules/completion/utils/variance.utils';
 import { shortName } from '@/modules/member/utils/role.utils';
 import { dayLabel, fillText } from '@/modules/schedule/utils/schedule.utils';
-import { Avatar, BottomSheet, Icon, MoneyText, cx, formatK } from '@/modules/ui-core';
+import { AmountInput, Avatar, BottomSheet, Button, Icon, MoneyText, StatRow, cx, formatK, notify } from '@/modules/ui-core';
 import { useBills } from '../../hooks/useBills.hook';
-import { FUND_ID, type BillItem } from '../../utils/bill.utils';
+import type { BillItem } from '../../utils/bill.utils';
 import { QrViewer } from '../QrViewer/QrViewer';
 import styles from './BillSheet.module.scss';
 import type { BillSheetProps } from './BillSheet.type';
 
-/** Hoá đơn một người: đã tiêu những gì, cần thanh toán / được nhận lại bao nhiêu */
+/** Hoá đơn một người, chốt qua quỹ: đã tiêu gì, số dư trong quỹ, cần nộp thêm hay được rút về */
 export function BillSheet({ memberId, onClose }: BillSheetProps) {
   const b = useBills();
   const [shownId, setShownId] = useState<string | null>(memberId);
-  const [qrFor, setQrFor] = useState<{ id: string; amount: number } | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [amount, setAmount] = useState(0);
   useEffect(() => {
     if (memberId) setShownId(memberId);
   }, [memberId]);
@@ -25,19 +27,26 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
   const isMe = shownId === b.me;
   const who = isMe ? 'Bạn' : shortName(member?.name ?? 'Người này');
   const t = (title: string) => fillText(title, b.memberCount);
+  const due = bill ? bill.toDeposit || bill.toWithdraw : 0;
+
+  useEffect(() => {
+    setAmount(due);
+  }, [due, shownId]);
 
   const howPaid = (i: BillItem) =>
     i.payMethod === 'advance' && i.paidBy
       ? i.paidBy === shownId
-        ? `${who} trả cho cả nhóm`
-        : `${shortName(b.nameOf(i.paidBy))} trả trước`
-      : i.kind === 'checkin'
-        ? 'Tự trả'
+        ? `${who} trả hộ`
+        : `${shortName(b.nameOf(i.paidBy))} trả hộ`
+      : i.payMethod === 'self'
+        ? 'không tính cộng / trừ'
         : PAY_METHOD_LABEL[i.payMethod];
 
-  const owe = bill?.counterparts.filter((c) => c.net > 0) ?? [];
-  const receive = bill?.counterparts.filter((c) => c.net < 0) ?? [];
-  const qrSrc = qrFor ? b.qrOf(qrFor.id) : null;
+  const settle = async () => {
+    if (!bill || !shownId || amount <= 0) return;
+    const deposit = bill.toDeposit > 0;
+    if (await b.settle(shownId, deposit ? amount : -amount)) notify(deposit ? 'Đã ghi nộp vào quỹ' : 'Đã ghi rút tiền thừa');
+  };
 
   return (
     <>
@@ -56,65 +65,111 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
             </span>
           )
         }
+        footer={
+          bill && isMe && bill.toDeposit > 0 && b.momo.qrDataUrl ? (
+            <Button size="lg" variant="primary" block onClick={() => setQrOpen(true)}>
+              Mở QR nộp {formatK(bill.toDeposit)} vào quỹ
+            </Button>
+          ) : undefined
+        }
       >
         {bill && (
           <div className={styles.body}>
             <div className={styles.stats}>
               <div>
-                <span>Đã tiêu</span>
+                <span>Chi phí chuyến</span>
                 <MoneyText value={bill.total} size={18} />
+                {bill.selfPaid > 0 && <small className={styles.statNote}>gồm {formatK(bill.selfPaid)} tự trả</small>}
               </div>
-              <div className={cx(bill.toPay > 0 && styles.payStat)}>
-                <span>Cần trả thêm</span>
-                <MoneyText value={bill.toPay} size={18} />
+              <div className={cx(bill.toDeposit > 0 && styles.payStat)}>
+                <span>Cần nộp quỹ</span>
+                <MoneyText value={bill.toDeposit} size={18} />
               </div>
-              <div className={cx(bill.toReceive > 0 && styles.receiveStat)}>
-                <span>Được nhận lại</span>
-                <MoneyText value={bill.toReceive} size={18} />
+              <div className={cx(bill.toWithdraw > 0 && styles.receiveStat)}>
+                <span>Được rút về</span>
+                <MoneyText value={bill.toWithdraw} size={18} />
               </div>
             </div>
 
-            {owe.length > 0 && (
+            {bill.toDeposit > 0 && (
+              <p className={styles.action}>
+                <Icon name="arrow-up-right" size={16} />
+                <span>{isMe ? 'Bạn' : who} nộp thêm <b>{formatK(bill.toDeposit)}</b> vào quỹ nhóm{b.momo.phone ? ` (MoMo ${b.momo.phone})` : ''}.</span>
+              </p>
+            )}
+            {bill.toWithdraw > 0 && (
+              <p className={cx(styles.action, styles.actionGet)}>
+                <Icon name="arrow-down-right" size={16} />
+                <span>Quỹ chuyển lại <b>{formatK(bill.toWithdraw)}</b> cho {isMe ? 'bạn' : who}. Nhóm trưởng rút từ quỹ khi chốt.</span>
+              </p>
+            )}
+            {due === 0 && (
+              <p className={styles.clear}><Icon name="check-circle" size={16} /> Đã khớp với quỹ, không phải nộp hay rút gì.</p>
+            )}
+
+            {b.isLeader && due > 0 && (
+              <section className={styles.settle}>
+                <AmountInput id="settle-amount" value={amount} unit="group" onValueChange={setAmount} fixedUnit groupLabel="Số tiền" />
+                <Button variant="primary" onClick={settle} disabled={amount <= 0} loadingText="Đang lưu…">
+                  {bill.toDeposit > 0 ? 'Ghi đã nộp' : 'Ghi đã rút'}
+                </Button>
+              </section>
+            )}
+
+            <section>
+              <h3 className={styles.h3}><Icon name="coin" size={14} /> Số dư {isMe ? 'của bạn' : `của ${who}`} trong quỹ</h3>
+              <div className={styles.ledger}>
+                <StatRow label="Đã nộp các lần thu quỹ" value={<MoneyText value={bill.contributed} signed />} />
+                {bill.advanced > 0 && <StatRow label="Đã trả hộ cả nhóm" value={<MoneyText value={bill.advanced} signed />} />}
+                <StatRow label="Đã tiêu qua quỹ / người trả hộ" value={<MoneyText value={-(bill.total - bill.selfPaid)} signed />} />
+                {bill.settled !== 0 && <StatRow label={bill.settled > 0 ? 'Đã nộp thêm khi chốt' : 'Đã rút về khi chốt'} value={<MoneyText value={bill.settled} signed />} />}
+                <StatRow label="Số dư" value={<MoneyText value={bill.net} signed tone={bill.net < 0 ? 'danger' : 'default'} />} strong divider />
+              </div>
+              {bill.selfPaid > 0 && (
+                <p className={styles.muted}>Không tính {formatK(bill.selfPaid)} tự trả tại chỗ: đã trả rồi nên không cộng / trừ, chỉ tính vào chi phí chuyến.</p>
+              )}
+              {bill.roundsDue.length > 0 && (
+                <p className={styles.due}>
+                  <Icon name="coin" size={14} /> Chưa nộp: {bill.roundsDue.map((r) => `${r.title} ${formatK(r.amount)}`).join(' · ')}
+                </p>
+              )}
+            </section>
+
+            {bill.advances.length > 0 && (
               <section>
-                <h3 className={styles.h3}><Icon name="arrow-up-right" size={14} /> Cần thanh toán</h3>
+                <h3 className={styles.h3}>
+                  <Icon name="user" size={14} /> Đã trả hộ cả nhóm
+                  <span className={styles.h3Sum}>{formatK(bill.advanced)}</span>
+                </h3>
                 <ul className={styles.box}>
-                  {owe.map((c) => (
-                    <li key={c.id} className={styles.party}>
-                      <span className={styles.partyText}>
-                        <b>{c.id === FUND_ID ? 'Nộp vào quỹ nhóm' : `Chuyển cho ${b.nameOf(c.id)}`}</b>
-                        <span>{c.items.map((i) => `${i.direction === 'receive' ? '−' : ''}${t(i.title)} ${formatK(i.amount)}`).join(' · ')}</span>
+                  {bill.advances.map((a) => (
+                    <li key={a.id} className={styles.line}>
+                      <span className={styles.lineText}><span>{t(a.title)}</span></span>
+                      <span className={cx(styles.money, styles.plus)}>+{formatK(a.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {bill.settlements.length > 0 && (
+              <section>
+                <h3 className={styles.h3}><Icon name="check" size={14} /> Đã chốt với quỹ</h3>
+                <ul className={styles.box}>
+                  {bill.settlements.map((s) => (
+                    <li key={s.id} className={styles.line}>
+                      <span className={styles.lineText}>
+                        <span>{s.amount > 0 ? 'Nộp thêm vào quỹ' : 'Rút tiền thừa'}</span>
+                        <span className={styles.meta}>{formatWhen(s.at)}</span>
                       </span>
-                      <b className={styles.money}>{formatK(c.net)}</b>
-                      {isMe && b.qrOf(c.id) ? (
-                        <button type="button" className={styles.qr} onClick={() => setQrFor({ id: c.id, amount: c.net })}>QR</button>
-                      ) : (
-                        isMe && <span className={styles.noQr}>Chưa có QR</span>
+                      <span className={cx(styles.money, s.amount < 0 && styles.plus)}>{formatK(Math.abs(s.amount))}</span>
+                      {b.isLeader && (
+                        <Button variant="ghost" size="sm" icon="trash" aria-label="Huỷ lần chốt này" onClick={() => b.undoSettle(s.id)} />
                       )}
                     </li>
                   ))}
                 </ul>
               </section>
-            )}
-
-            {receive.length > 0 && (
-              <section>
-                <h3 className={styles.h3}><Icon name="arrow-down-right" size={14} /> Được nhận lại</h3>
-                <ul className={styles.box}>
-                  {receive.map((c) => (
-                    <li key={c.id} className={styles.party}>
-                      <span className={styles.partyText}>
-                        <b>{b.nameOf(c.id)} chuyển cho {isMe ? 'bạn' : who}</b>
-                        <span>{c.items.map((i) => `${i.direction === 'owe' ? '−' : ''}${t(i.title)} ${formatK(i.amount)}`).join(' · ')}</span>
-                      </span>
-                      <b className={cx(styles.money, styles.plus)}>+{formatK(-c.net)}</b>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {owe.length === 0 && receive.length === 0 && (
-              <p className={styles.clear}><Icon name="check-circle" size={16} /> Không còn khoản nào phải thanh toán.</p>
             )}
 
             <section>
@@ -132,7 +187,8 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
                         <span>{t(i.title)}</span>
                         <span className={styles.meta}>{i.day ? dayLabel(i.day) : 'Ngoài lịch'} · {howPaid(i)}</span>
                       </span>
-                      <span className={styles.money}>{formatK(i.share)}</span>
+                      {i.payMethod === 'self' && <span className={styles.selfTag}>Tự trả</span>}
+                      <span className={cx(styles.money, i.payMethod === 'self' && styles.selfMoney)}>{formatK(i.share)}</span>
                     </li>
                   ))}
                 </ul>
@@ -152,36 +208,30 @@ export function BillSheet({ memberId, onClose }: BillSheetProps) {
                         <span>{t(i.title)}</span>
                         <span className={styles.meta}>{i.day ? dayLabel(i.day) : ''} · {howPaid(i)}</span>
                       </span>
-                      <span className={styles.money}>{formatK(i.share)}</span>
+                      {i.payMethod === 'self' && <span className={styles.selfTag}>Tự trả</span>}
+                      <span className={cx(styles.money, i.payMethod === 'self' && styles.selfMoney)}>{formatK(i.share)}</span>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
 
-            {bill.fundDue.length > 0 && (
-              <p className={styles.due}>
-                <Icon name="coin" size={14} /> Chưa nộp: {bill.fundDue.map((f) => `${f.title.replace('Nộp quỹ: ', '')} ${formatK(f.share)}`).join(' · ')}
-              </p>
-            )}
-            <p className={styles.note}>Chi phí chung chia đều cho người có tham gia từng mốc (mặc định cả {b.memberCount} người). Khoản trả bằng quỹ đã nằm trong tiền nộp quỹ; mốc nào có người vắng thì quỹ hoàn lại cho người vắng; chỉ khi quỹ không đủ tiền hoàn thì người tham gia mới nộp bù.</p>
+            <p className={styles.note}>
+              Quỹ nhóm là tài khoản trung tâm: không ai chuyển tiền cho ai. Mỗi khoản chỉ chia cho người tham gia; ai trả hộ cả nhóm thì quỹ ghi có cho người đó.
+              Khoản “Tự trả” vẫn tính vào chi phí chuyến nhưng không cộng / trừ. Cuối chuyến mỗi người chỉ nộp thêm vào quỹ hoặc rút tiền thừa về.
+            </p>
           </div>
         )}
       </BottomSheet>
 
       <QrViewer
-        open={Boolean(qrFor && qrSrc)}
-        onClose={() => setQrFor(null)}
-        momo={{
-          accountName: qrFor ? (qrFor.id === FUND_ID ? b.momo.accountName || 'Quỹ nhóm' : b.nameOf(qrFor.id)) : '',
-          phone: (qrFor && b.phoneOf(qrFor.id)) || '',
-          note: qrFor?.id === FUND_ID ? b.momo.note : `DALAT ${shortName(b.byId[b.me]?.name ?? '')}`,
-          qrDataUrl: qrSrc,
-        }}
-        target={qrFor?.amount ?? 0}
-        brand={qrFor?.id === FUND_ID ? 'Nộp quỹ nhóm' : 'Thanh toán cho bạn cùng nhóm'}
-        amountLabel="Bạn chuyển"
-        fileName="qr-thanh-toan.png"
+        open={qrOpen && Boolean(b.momo.qrDataUrl)}
+        onClose={() => setQrOpen(false)}
+        momo={b.momo}
+        target={bill?.toDeposit ?? 0}
+        brand="Nộp quỹ nhóm"
+        amountLabel="Bạn nộp"
+        fileName="qr-nop-quy.png"
       />
     </>
   );

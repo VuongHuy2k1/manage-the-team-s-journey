@@ -52,24 +52,6 @@
 .pay { background: $accent-soft !important; span { color: $accent-ink; } }
 .ok { background: $success-soft !important; span { color: $success-ink; } }
 .okText { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; color: $success-ink; }
-.oweList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.oweRow {
-  @include reset-button;
-  @include focus-ring;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid $line;
-  font-size: 13px;
-  text-align: left;
-  svg { color: $primary; flex: none; }
-  span { flex: 1; min-width: 0; }
-  b { @include mono; }
-}
-.qrTag { flex: none !important; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; background: $primary; color: $on-primary; }
 
 /* Danh sách hoá đơn từng người (nhóm trưởng) */
 .memberRow { @include reset-button; @include focus-ring; width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 0; text-align: left; border-radius: $radius-sm; @media (hover: hover) { &:hover { background: $line-soft; } } }
@@ -79,3 +61,4 @@
 .badgeGet { background: $success-soft; color: $success-ink; }
 .badgeOk { background: $line-soft; color: $muted; }
 .chev { flex: none; color: $subtle; }
+.settleSum { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px; }

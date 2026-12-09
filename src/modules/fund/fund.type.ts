@@ -40,6 +40,8 @@ export interface ExtraExpense {
   by: string;
   /** Chi cho khoản dự tính nào (nếu có) */
   plannedId?: string;
+  /** Những thành viên chịu khoản này (chia tiền cho họ). Không có = cả nhóm */
+  participants?: string[];
 }
 
 /** Khoản dự tính ngoài lịch trình: tiền nhà, xe khứ hồi… */
@@ -62,7 +64,18 @@ export type LedgerKind =
   | 'completion-undo'
   | 'expense'
   | 'expense-undo'
+  | 'settle'
+  | 'settle-undo'
   | 'adjust';
+
+/** Một lần thành viên nộp thêm vào quỹ (dương) hoặc rút tiền thừa từ quỹ (âm) khi chốt hoá đơn */
+export interface Settlement {
+  id: string;
+  memberId: string;
+  amount: number;
+  at: string;
+  by: string;
+}
 
 /** Một dòng lịch sử cộng / trừ quỹ */
 export interface LedgerEntry {
@@ -101,11 +114,11 @@ export interface Fund {
   expenses?: ExtraExpense[];
   /** Khoản dự tính ngoài lịch trình */
   planned?: PlannedCost[];
+  /** Nộp thêm / rút tiền thừa khi chốt hoá đơn, mới nhất trước */
+  settlements?: Settlement[];
   /** Lịch sử cộng / trừ quỹ, mới nhất trước */
   ledger?: LedgerEntry[];
   momo: MomoInfo;
-  /** Mã QR nhận tiền của từng người (memberId → data URL), dùng cho các khoản khám phá riêng */
-  payerQrs?: Record<string, string>;
 }
 
 export interface TripSummary {

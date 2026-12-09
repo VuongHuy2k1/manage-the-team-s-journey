@@ -27,7 +27,7 @@ export function CompletedList({ emptyHref }: CompletedListProps) {
     // Chỉ một phần nhóm tham gia: hiện số người chia
     const who = row.participants.length < data.memberCount ? ` · ${row.participants.length}/${data.memberCount} người` : '';
     if (row.completion.payMethod === 'fund') return `Trừ quỹ ${total}${who}`;
-    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} đại diện trả ${total}${who}`;
+    if (row.completion.payMethod === 'advance') return `${memberName(byId, row.completion.paidBy)} trả hộ ${total}${who}`;
     return `Ai nấy trả${who}`;
   };
 

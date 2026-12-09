@@ -81,7 +81,7 @@ export function ParticipantsSheet({ row, onClose }: ParticipantsSheetProps) {
           {amount !== oldTotal && <StatRow label="Số cũ" value={<MoneyText value={oldTotal} />} />}
           <StatRow label={count > 0 ? `Chia ${count} người` : 'Chọn ít nhất 1 người'} value={<><MoneyText value={perPerson} /> / người</>} strong />
           {row.completion.payMethod === 'advance' && row.completion.paidBy && (
-            <p className={styles.note}>Chỉ người tham gia chuyển lại phần mình cho {memberName(byId, row.completion.paidBy)}.</p>
+            <p className={styles.note}>Quỹ ghi có cho {memberName(byId, row.completion.paidBy)}; chỉ người tham gia bị trừ phần mình trong hoá đơn.</p>
           )}
           {fundDelta !== 0 && (
             <StatRow

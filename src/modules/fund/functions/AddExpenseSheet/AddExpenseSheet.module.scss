@@ -18,3 +18,4 @@
   padding: 4px;
   &[aria-pressed='true'] { color: $ink; font-weight: 700; }
 }
+.off { opacity: 0.45; }

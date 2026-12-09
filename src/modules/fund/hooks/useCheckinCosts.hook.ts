@@ -30,29 +30,27 @@ export interface CheckinDay {
   actual: number;
 }
 
-/** Một người trả trước và các khoản người khác cần chuyển lại */
+/** Một người trả hộ và các khoản quỹ ghi có cho họ */
 export interface CheckinPayer {
   member: Member | undefined;
   memberId: string;
-  /** Tổng tiền cần nhận lại / cần chuyển */
+  /** Tổng quỹ ghi có cho người trả hộ */
   owed: number;
   items: { blockId: string; title: string; perPerson: number; debtors: Member[] }[];
-  qr: string | null;
 }
 
 /**
- * Chi phí riêng nhóm khám phá: chỉ để tham khảo cho người đi, không tính vào quỹ chung.
+ * Chi phí riêng nhóm khám phá: chỉ tính cho người đi, chốt qua quỹ như các khoản khác.
  * Dự trù ai cũng xem được; thực tế thì nhóm trưởng thấy hết, thành viên chỉ thấy khoản mình có đi.
  */
 export function useCheckinCosts() {
-  const { schedule, completions, members, removedMembers, fund, leaderIds, currentMemberId: me } = useTripState();
+  const { schedule, completions, members, removedMembers, leaderIds, currentMemberId: me } = useTripState();
   const n = Math.max(1, members.length);
   const isLeader = leaderIds.includes(me);
 
   return useMemo(() => {
     const byId = indexMembers([...members, ...removedMembers]);
     const ghost = (id: string): Member => byId[id] ?? ({ id, name: 'Ai đó', color: '#A3AEC7', avatar: null } as Member);
-    const qrOf = (id?: string) => (id ? fund.payerQrs?.[id] ?? null : null);
 
     const allDays: CheckinDay[] = dayNumbers(schedule).slice(1).map((day) => {
       const rows: CheckinRow[] = blocksOfDay(schedule, day)
@@ -90,7 +88,7 @@ export function useCheckinCosts() {
       .filter((d) => d.rows.length > 0);
     const shown = actualDays.flatMap((d) => d.rows);
 
-    // Gom theo người trả: ai đi cùng (trừ người trả) chuyển lại phần của mình
+    // Gom theo người trả hộ: phần của từng người đi cùng
     const groupByPayer = (rows: CheckinRow[], onlyDebtor?: string) => {
       const map: Record<string, CheckinPayer> = {};
       rows.forEach((r) => {
@@ -99,7 +97,7 @@ export function useCheckinCosts() {
         if (!payerId || per <= 0) return;
         const debtors = r.participants.filter((p) => p.id !== payerId && (!onlyDebtor || p.id === onlyDebtor));
         if (debtors.length === 0) return;
-        const entry = (map[payerId] ??= { member: byId[payerId], memberId: payerId, owed: 0, items: [], qr: qrOf(payerId) });
+        const entry = (map[payerId] ??= { member: byId[payerId], memberId: payerId, owed: 0, items: [] });
         entry.owed += per * debtors.length;
         entry.items.push({ blockId: r.block.id, title: r.block.title, perPerson: per, debtors });
       });
@@ -124,19 +122,18 @@ export function useCheckinCosts() {
       actual: shown.reduce((s, r) => s + (r.actual ?? 0), 0),
       shownCount: shown.length,
       doneEstimate: shown.reduce((s, r) => s + (r.range?.[1] ?? 0), 0),
-      /** Nhóm trưởng: tất cả người trả và tiền cần nhận lại */
+      /** Nhóm trưởng: tất cả người trả hộ */
       payers: groupByPayer(done),
-      /** Thành viên: mình cần chuyển cho ai, mỗi người trả gom thành một mục */
+      /** Thành viên: ai trả hộ mình, mỗi người trả gom thành một mục */
       myDebts: groupByPayer(myRows.filter((r) => r.completion?.explorePaidBy !== me), me),
-      /** Thành viên: mình đã trả trước, cần nhận lại từ ai */
+      /** Thành viên: mình đã trả hộ những ai */
       myCredits: groupByPayer(myRows.filter((r) => r.completion?.explorePaidBy === me)),
-      qrOf,
       meId: me,
       nameOf: (id?: string) => (id ? byId[id]?.name : undefined),
       /** Tìm khoản theo mã mốc, để mở chi tiết */
       rowOf: (blockId: string | null) => (blockId ? all.find((r) => r.block.id === blockId) ?? null : null),
     };
-  }, [schedule, completions, members, removedMembers, fund, n, me, isLeader]);
+  }, [schedule, completions, members, removedMembers, n, me, isLeader]);
 }
 
 function sumRows<T>(rows: T[], pick: (r: T) => [number, number] | null): [number, number] {

@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import { useIsLeader } from '@/modules/member/hooks/useIsLeader.hook';
-import { confirmCompletion, requestCompletion, setPayerQr } from '@/core/store/trip.actions';
-import { readImageAsDataUrl } from '@/core/utils/image.utils';
+import { confirmCompletion, requestCompletion } from '@/core/store/trip.actions';
 import type { Block } from '@/modules/schedule/schedule.type';
 import { estimateGroup, estimatePerPerson, isExplore, rangePerPerson } from '@/modules/schedule/utils/schedule.utils';
 import type { AmountUnit } from '@/modules/ui-core';
@@ -114,12 +113,6 @@ export function useCompleteBlock(block: Block | null) {
         cur.includes(id) ? (explorePayMode === 'advance' && id === explorePaidBy ? cur : cur.filter((x) => x !== id)) : [...cur, id],
       ),
     exploreHeadcount: exploreMembers.length,
-    /** Những người còn lại chuyển cho người trả */
-    exploreOwedTotal: explorePerPerson * Math.max(0, exploreMembers.length - 1),
-    payerQr: state.fund.payerQrs?.[explorePaidBy] ?? null,
-    /** Ai đã có QR đã lưu */
-    hasQr: (id: string) => Boolean(state.fund.payerQrs?.[id]),
-    uploadPayerQr: async (file: File) => setPayerQr(explorePaidBy, await readImageAsDataUrl(file, 500)),
     ...derived,
     confirm: () => {
       if (!block || !isLeader) return Promise.resolve(false);

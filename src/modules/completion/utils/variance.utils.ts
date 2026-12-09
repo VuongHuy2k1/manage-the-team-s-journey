@@ -3,7 +3,7 @@ import type { PayMethod } from '../completion.type';
 
 export const PAY_METHOD_LABEL: Record<PayMethod, string> = {
   fund: 'Quỹ chung',
-  advance: 'Người đại diện trả',
+  advance: 'Có người trả hộ',
   self: 'Ai nấy trả',
 };
 

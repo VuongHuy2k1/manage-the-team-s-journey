@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useTripState } from '@/core/hooks/useTripState.hook';
 import type { Completion } from '@/modules/completion/completion.type';
+import { participantsOf } from '@/modules/completion/utils/participants.utils';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 import type { Member } from '@/modules/member/member.type';
 import type { Block, DayNumber } from '@/modules/schedule/schedule.type';
@@ -29,6 +30,8 @@ export interface ActualExpenseRow {
   expense: ExtraExpense;
   /** Dự tính của khoản thêm tương ứng (nếu chi cho khoản dự tính) */
   estimate: number | null;
+  /** Số người chịu khoản này */
+  people: number;
 }
 
 export interface Payer {
@@ -38,13 +41,14 @@ export interface Payer {
   count: number;
 }
 
-/** Tổng kết chi phí thực tế: theo ngày, ngoài lịch trình, theo cách trả, ai ứng trước */
+/** Tổng kết chi phí thực tế: theo ngày, ngoài lịch trình, theo cách trả, ai trả hộ */
 export function useActual() {
   const { schedule, completions, members, removedMembers, fund } = useTripState();
   const n = Math.max(1, members.length);
 
   return useMemo(() => {
     const byId = indexMembers([...members, ...removedMembers]);
+    const memberIds = members.map((m) => m.id);
     const plannedById = Object.fromEntries((fund.planned ?? []).map((p) => [p.id, p]));
 
     const days: ActualDay[] = dayNumbers(schedule).map((day) => {
@@ -61,7 +65,11 @@ export function useActual() {
 
     const expenses: ActualExpenseRow[] = [...(fund.expenses ?? [])]
       .sort((a, b) => a.at.localeCompare(b.at))
-      .map((expense) => ({ expense, estimate: expense.plannedId ? plannedById[expense.plannedId]?.amount ?? null : null }));
+      .map((expense) => ({
+        expense,
+        estimate: expense.plannedId ? plannedById[expense.plannedId]?.amount ?? null : null,
+        people: participantsOf(expense, memberIds).length,
+      }));
 
     const scheduleTotal = days.reduce((s, d) => s + d.total, 0);
     const extraTotal = expenses.reduce((s, e) => s + e.expense.amount, 0);

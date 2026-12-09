@@ -16,7 +16,6 @@ import { HelpSheet } from '@/modules/guide/functions/HelpSheet/HelpSheet';
 import { CheckinCostPanel } from '../../functions/CheckinCostPanel/CheckinCostPanel';
 import { useActual } from '../../hooks/useActual.hook';
 import { useBills } from '../../hooks/useBills.hook';
-import { FUND_ID } from '../../utils/bill.utils';
 import { contributedTotal } from '../../utils/fund.utils';
 import styles from './ActualScreen.module.scss';
 
@@ -42,7 +41,7 @@ export function ActualScreen() {
   const [billOf, setBillOf] = useState<string | null>(null);
   const per = (v: number) => Math.round(v / a.memberCount);
   const payText = (method: string, paidBy?: string) =>
-    method === 'fund' ? 'Trừ quỹ' : method === 'advance' ? `${memberName(a.membersById, paidBy)} đại diện trả` : 'Ai nấy trả';
+    method === 'fund' ? 'Trừ quỹ' : method === 'advance' ? `${memberName(a.membersById, paidBy)} trả hộ` : 'Ai nấy trả';
 
   // Quỹ chung: thu vào, chi ra từ quỹ
   const collected = contributedTotal(fund);
@@ -59,7 +58,6 @@ export function ActualScreen() {
   const fundSpent = fundRows.reduce((s, r) => s + r.amount, 0);
 
   const my = b.myBill;
-  const myOwe = my?.counterparts.filter((c) => c.net > 0) ?? [];
 
   return (
     <>
@@ -100,30 +98,22 @@ export function ActualScreen() {
                 </div>
                 <div className={styles.billStats}>
                   <div>
-                    <span>Đã tiêu</span>
+                    <span>Chi phí chuyến</span>
                     <MoneyText value={my.total} size={24} />
-                    <small>chung {formatK(my.groupTotal)}{my.checkinTotal > 0 ? ` · khám phá ${formatK(my.checkinTotal)}` : ''}</small>
+                    <small>chung {formatK(my.groupTotal)}{my.checkinTotal > 0 ? ` · khám phá ${formatK(my.checkinTotal)}` : ''}{my.selfPaid > 0 ? ` · gồm ${formatK(my.selfPaid)} tự trả` : ''}</small>
                   </div>
-                  <div className={cx(my.toPay > 0 ? styles.pay : styles.ok)}>
-                    <span>{my.toPay > 0 ? 'Cần trả thêm' : 'Thanh toán'}</span>
-                    {my.toPay > 0 ? <MoneyText value={my.toPay} size={24} /> : <b className={styles.okText}><Icon name="check" size={16} strokeWidth={2.6} /> Đã xong</b>}
-                    {my.toReceive > 0 && <small>được nhận lại {formatK(my.toReceive)}</small>}
+                  <div className={cx(my.toDeposit > 0 ? styles.pay : styles.ok)}>
+                    <span>{my.toDeposit > 0 ? 'Cần nộp quỹ' : my.toWithdraw > 0 ? 'Được rút về' : 'Với quỹ'}</span>
+                    {my.toDeposit > 0 ? (
+                      <MoneyText value={my.toDeposit} size={24} />
+                    ) : my.toWithdraw > 0 ? (
+                      <MoneyText value={my.toWithdraw} size={24} />
+                    ) : (
+                      <b className={styles.okText}><Icon name="check" size={16} strokeWidth={2.6} /> Đã khớp</b>
+                    )}
+                    <small>số dư trong quỹ {formatK(my.net)}</small>
                   </div>
                 </div>
-                {myOwe.length > 0 && (
-                  <ul className={styles.oweList}>
-                    {myOwe.map((c) => (
-                      <li key={c.id}>
-                        <button type="button" className={styles.oweRow} onClick={() => setBillOf(b.me)}>
-                          <Icon name={c.id === FUND_ID ? 'coin' : 'user'} size={15} />
-                          <span>{c.id === FUND_ID ? 'Nộp quỹ nhóm' : `Chuyển ${b.nameOf(c.id)}`}</span>
-                          <b>{formatK(c.net)}</b>
-                          {b.qrOf(c.id) && <span className={styles.qrTag}>QR</span>}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </section>
             )}
 
@@ -131,7 +121,12 @@ export function ActualScreen() {
               <section className={styles.card} aria-label="Hoá đơn từng người">
                 <div className={styles.cardHead}>
                   <h2 className={styles.cardTitle}>Hoá đơn từng người</h2>
-                  <span className={styles.cardSum}>bấm để xem chi tiết</span>
+                  <span className={styles.cardSum}>bấm để xem và ghi nộp / rút</span>
+                </div>
+                <div className={styles.settleSum}>
+                  <StatRow label="Tổng cần nộp thêm" value={<MoneyText value={b.totalDeposit} />} />
+                  <StatRow label="Tổng được rút về" value={<MoneyText value={b.totalWithdraw} />} />
+                  <StatRow label="Quỹ còn sau khi chốt" value={<MoneyText value={b.balanceAfterSettle} tone={b.balanceAfterSettle < 0 ? 'danger' : 'default'} />} strong divider />
                 </div>
                 <ul className={styles.list}>
                   {b.members.map((m) => {
@@ -143,12 +138,12 @@ export function ActualScreen() {
                           <Avatar name={m.name} color={m.color} src={m.avatar} size={34} />
                           <span className={styles.memberText}>
                             <b>{m.name}{m.id === b.me ? ' (bạn)' : ''}</b>
-                            <span>Đã tiêu {formatK(bill.total)}{bill.checkinItems.length > 0 ? ` · ${bill.checkinItems.length} khám phá` : ''}</span>
+                            <span>Chi phí chuyến {formatK(bill.total)}{bill.checkinItems.length > 0 ? ` · ${bill.checkinItems.length} khám phá` : ''}</span>
                           </span>
-                          {bill.toPay > 0 ? (
-                            <span className={cx(styles.badge, styles.badgePay)}>Trả {formatK(bill.toPay)}</span>
-                          ) : bill.toReceive > 0 ? (
-                            <span className={cx(styles.badge, styles.badgeGet)}>Nhận {formatK(bill.toReceive)}</span>
+                          {bill.toDeposit > 0 ? (
+                            <span className={cx(styles.badge, styles.badgePay)}>Nộp {formatK(bill.toDeposit)}</span>
+                          ) : bill.toWithdraw > 0 ? (
+                            <span className={cx(styles.badge, styles.badgeGet)}>Rút {formatK(bill.toWithdraw)}</span>
                           ) : (
                             <span className={cx(styles.badge, styles.badgeOk)}>Xong</span>
                           )}
@@ -163,7 +158,7 @@ export function ActualScreen() {
 
             {!b.isLeader && (
               <p className={styles.hint}>
-                Hoá đơn gồm phần chi phí chung chia đều cho {a.memberCount} người và các khoản khám phá bạn có đi. Khoản trả bằng quỹ không phải trả thêm.
+                Mọi khoản đều tính qua quỹ nhóm: bạn chỉ nộp thêm vào quỹ hoặc được rút tiền thừa về, không phải chuyển cho ai khác.
               </p>
             )}
           </>
@@ -234,13 +229,13 @@ export function ActualScreen() {
                 <section className={styles.card} aria-label="Theo cách trả">
                   <h2 className={styles.cardTitle}>Theo cách trả</h2>
                   <StatRow label="Trừ quỹ chung" value={<MoneyText value={a.byMethod.fund} />} />
-                  <StatRow label="Người đại diện trả" value={<MoneyText value={a.byMethod.advance} />} />
+                  <StatRow label="Có người trả hộ" value={<MoneyText value={a.byMethod.advance} />} />
                   <StatRow label="Ai nấy tự trả" value={<MoneyText value={a.byMethod.self} />} />
                 </section>
 
                 {a.payers.length > 0 && (
-                  <section className={styles.card} aria-label="Ai đại diện trả">
-                    <h2 className={styles.cardTitle}>Ai đại diện trả</h2>
+                  <section className={styles.card} aria-label="Ai trả hộ">
+                    <h2 className={styles.cardTitle}>Ai trả hộ</h2>
                     <ul className={styles.list}>
                       {a.payers.map((p) => (
                         <li key={p.memberId}>
@@ -248,7 +243,7 @@ export function ActualScreen() {
                         </li>
                       ))}
                     </ul>
-                    <p className={styles.hint}>Mỗi người chuyển lại phần của mình; xem số cụ thể trong tab Hoá đơn.</p>
+                    <p className={styles.hint}>Quỹ ghi có cho người trả hộ; họ được rút lại khi chốt, xem trong tab Hoá đơn.</p>
                   </section>
                 )}
 
@@ -259,9 +254,9 @@ export function ActualScreen() {
                       <span className={styles.cardSum}><MoneyText value={a.extraTotal} weight={700} /></span>
                     </div>
                     <ul className={styles.list}>
-                      {a.expenses.map(({ expense, estimate }) => (
+                      {a.expenses.map(({ expense, estimate, people }) => (
                         <li key={expense.id}>
-                          <ActualRow title={expense.title} meta={`${payText(expense.payMethod, expense.paidBy)} · ${formatWhen(expense.at)}`} actual={expense.amount} perPerson={per(expense.amount)} estimate={estimate} />
+                          <ActualRow title={expense.title} meta={`${payText(expense.payMethod, expense.paidBy)}${people < a.memberCount ? ` · ${people}/${a.memberCount} người` : ''} · ${formatWhen(expense.at)}`} actual={expense.amount} perPerson={Math.round(expense.amount / Math.max(1, people))} estimate={estimate} />
                         </li>
                       ))}
                     </ul>

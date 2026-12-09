@@ -5,13 +5,13 @@ export interface Completion {
   /** Tổng thực tế cả nhóm (VNĐ) */
   actualTotal: number;
   payMethod: PayMethod;
-  /** Người ứng trước khi payMethod = advance */
+  /** Người trả hộ khi payMethod = advance (quỹ ghi có cho họ) */
   paidBy?: string;
   /** Mốc nhóm khám phá: chi phí thực tế mỗi người, chỉ để tham khảo (không tính quỹ, actualTotal = 0) */
   explorePerPerson?: number;
   /** Mốc nhóm khám phá: người trả trước cho cả nhóm đi */
   explorePaidBy?: string;
-  /** Mốc nhóm khám phá: số người đi (để tính mỗi người chuyển lại bao nhiêu) */
+  /** Mốc nhóm khám phá: số người đi */
   exploreHeadcount?: number;
   /** Mốc nhóm khám phá: những thành viên có đi (gồm cả người trả) */
   exploreMembers?: string[];

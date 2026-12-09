@@ -86,9 +86,9 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
                 <AmountInput id="explore-amount" value={c.exploreAmount} unit={c.exploreUnit} onValueChange={c.setExploreAmount} onUnitChange={c.setExploreUnit} groupLabel="Tổng" large />
               </FormField>
 
-              <FormField label="Ai trả?" hint="Mốc khám phá không trừ quỹ chung.">
+              <FormField label="Ai trả?" hint="Không trừ quỹ. Người trả hộ được quỹ ghi có, người đi bị trừ phần mình trong hoá đơn.">
                 <SegmentedControl
-                  options={[{ value: 'advance', label: 'Người đại diện trả' }, { value: 'self', label: 'Ai nấy trả' }]}
+                  options={[{ value: 'advance', label: 'Có người trả hộ' }, { value: 'self', label: 'Ai nấy trả' }]}
                   value={c.explorePayMode}
                   onChange={(v) => c.setExplorePayMode(v as 'advance' | 'self')}
                   ariaLabel="Cách trả khoản khám phá"
@@ -97,14 +97,11 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
               </FormField>
 
               {c.explorePayMode === 'advance' && (
-              <FormField label="Ai trả trước?">
+              <FormField label="Ai trả hộ?">
                 <div className={styles.people}>
                   {c.members.map((m) => (
                     <button key={m.id} type="button" className={styles.person} aria-pressed={c.explorePaidBy === m.id} onClick={() => c.setExplorePaidBy(m.id)}>
-                      <span className={styles.avatarWrap}>
-                        <Avatar name={m.name} color={m.color} src={m.avatar} size={36} selected={c.explorePaidBy === m.id} />
-                        {c.hasQr(m.id) && <span className={styles.qrDot}>QR</span>}
-                      </span>
+                      <Avatar name={m.name} color={m.color} src={m.avatar} size={36} selected={c.explorePaidBy === m.id} />
                       <span>{m.name.split(' ').pop()}</span>
                     </button>
                   ))}
@@ -128,29 +125,11 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
 
               {c.explorePayMode === 'advance' && c.explorePerPerson > 0 && c.exploreHeadcount > 1 && (
                 <div className={styles.estimate}>
-                  <StatRow label={`${c.exploreHeadcount - 1} người chuyển lại cho ${memberName(byId, c.explorePaidBy)}`} value={<><MoneyText value={c.explorePerPerson} /> / người</>} />
-                  <StatRow label="Tổng nhận lại" value={<MoneyText value={c.exploreOwedTotal} />} strong />
+                  <StatRow label={`${c.exploreHeadcount} người đi, mỗi người chịu`} value={<><MoneyText value={c.explorePerPerson} /> / người</>} />
+                  <StatRow label={`Quỹ ghi có cho ${memberName(byId, c.explorePaidBy)}`} value={<MoneyText value={c.exploreTotal} />} strong />
                 </div>
               )}
 
-              {c.explorePayMode === 'advance' && (
-              <div className={cx(styles.qrRow, c.payerQr && styles.qrSaved)}>
-                {c.payerQr ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.payerQr} alt={`QR của ${memberName(byId, c.explorePaidBy)}`} className={styles.qrThumb} />
-                ) : (
-                  <span className={styles.qrEmpty}>Chưa có QR</span>
-                )}
-                <span className={styles.qrText}>
-                  <b>{c.payerQr ? `✓ Đã lưu QR của ${memberName(byId, c.explorePaidBy)}` : `Thêm QR nhận tiền của ${memberName(byId, c.explorePaidBy)}`}</b>
-                  <span>{c.payerQr ? 'Tự dùng lại mỗi khi chọn người này trả' : 'Lưu một lần, lần sau chọn người trả là có QR'}</span>
-                </span>
-                <label className={styles.qrUpload}>
-                  {c.payerQr ? 'Đổi' : 'Tải lên'}
-                  <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void c.uploadPayerQr(f); e.target.value = ''; }} />
-                </label>
-              </div>
-              )}
             </>
           ) : (
             <p className={styles.note}>Nhóm trưởng sẽ ghi lại chi phí tham khảo khi xác nhận.</p>
@@ -206,7 +185,7 @@ export function ConfirmCompleteDialog({ block, onClose, onDone }: ConfirmComplet
           </FormField>
 
           {c.payMethod === 'advance' && (
-            <FormField label="Ai ứng trước?">
+            <FormField label="Ai trả hộ?">
               <div className={styles.people}>
                 {c.members.map((m) => (
                   <button key={m.id} type="button" className={styles.person} aria-pressed={c.paidBy === m.id} onClick={() => c.setPaidBy(m.id)}>

@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import { formatWhen } from '@/core/utils/time.utils';
 import { dayLabel, fillText, rangeText, timeRangeText } from '@/modules/schedule/utils/schedule.utils';
-import { Avatar, BottomSheet, Button, Icon, MoneyText, cx, formatK } from '@/modules/ui-core';
+import { Avatar, BottomSheet, Icon, MoneyText, cx, formatK } from '@/modules/ui-core';
 import type { CheckinRow } from '../../hooks/useCheckinCosts.hook';
 import styles from './CheckinExpenseSheet.module.scss';
 import type { CheckinExpenseSheetProps } from './CheckinExpenseSheet.type';
 
-/** Chi tiết một khoản khám phá: ai trả, ai đi, ai cần chuyển bao nhiêu, QR */
-export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, qr, onClose, onOpenQr }: CheckinExpenseSheetProps) {
+/** Chi tiết một khoản khám phá: ai trả hộ, ai đi, mỗi người chịu bao nhiêu (tính qua quỹ) */
+export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, onClose }: CheckinExpenseSheetProps) {
   // Giữ nội dung khi sheet đang trượt xuống
   const [shown, setShown] = useState<CheckinRow | null>(row);
   useEffect(() => {
@@ -27,13 +27,6 @@ export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, qr, on
       onClose={onClose}
       label={r ? `Chi tiết khoản ${r.block.title}` : 'Chi tiết khoản khám phá'}
       header={r && <span className={styles.tag}>Nhóm khám phá · {dayLabel(r.block.day)} · {timeRangeText(r.block)}</span>}
-      footer={
-        r && r.payer && qr && per > 0 && payerId !== meId ? (
-          <Button size="lg" variant="primary" block onClick={() => onOpenQr(r)}>
-            Mở QR chuyển {formatK(per)} cho {r.payer.name}
-          </Button>
-        ) : undefined
-      }
     >
       {r && (
         <div className={styles.body}>
@@ -41,7 +34,7 @@ export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, qr, on
 
           {iOwe && (
             <p className={styles.owe}>
-              Bạn cần chuyển <b>{formatK(per)}</b> cho <b>{r.payer?.name}</b>
+              Phần của bạn <b>{formatK(per)}</b> được trừ vào số dư quỹ; <b>{r.payer?.name}</b> được quỹ ghi có. Không cần chuyển trực tiếp.
             </p>
           )}
 
@@ -64,18 +57,10 @@ export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, qr, on
             <section className={styles.payer}>
               <Avatar name={r.payer.name} color={r.payer.color} src={r.payer.avatar} size={40} />
               <span className={styles.payerText}>
-                <span className={styles.caption}>Người trả trước</span>
+                <span className={styles.caption}>Người trả hộ (quỹ ghi có)</span>
                 <b>{r.payer.name}</b>
                 {r.payer.phone && <a href={`tel:${r.payer.phone}`} className={styles.phone}>{r.payer.phone}</a>}
               </span>
-              {qr ? (
-                <button type="button" className={styles.qrThumb} onClick={() => onOpenQr(r)} aria-label={`Xem QR của ${r.payer.name}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qr} alt="" />
-                </button>
-              ) : (
-                <span className={styles.noQr}>Chưa có QR</span>
-              )}
             </section>
           )}
 
@@ -88,7 +73,7 @@ export function CheckinExpenseSheet({ row, memberCount, meId, recordedBy, qr, on
                   <li key={p.id} className={cx(styles.person, p.id === meId && styles.me)}>
                     <Avatar name={p.name} color={p.color} src={p.avatar} size={30} />
                     <span className={styles.name}>{p.name}{p.id === meId ? ' (bạn)' : ''}</span>
-                    {isPayer ? <span className={styles.paid}>Đã trả</span> : !payerId ? <span className={styles.paid}>Tự trả</span> : <span className={styles.due}>{per > 0 ? `Chuyển ${formatK(per)}` : 'Miễn phí'}</span>}
+                    {isPayer ? <span className={styles.paid}>Trả hộ</span> : !payerId ? <span className={styles.paid}>Tự trả</span> : <span className={styles.due}>{per > 0 ? `Qua quỹ ${formatK(per)}` : 'Miễn phí'}</span>}
                   </li>
                 );
               })}

@@ -6,7 +6,5 @@ export interface CheckinExpenseSheetProps {
   meId: string;
   /** Tên người ghi khoản (nhóm trưởng xác nhận) */
   recordedBy?: string;
-  qr: string | null;
   onClose: () => void;
-  onOpenQr: (row: CheckinRow) => void;
 }

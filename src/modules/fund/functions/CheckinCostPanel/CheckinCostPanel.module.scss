@@ -84,18 +84,6 @@
 }
 .itemMoney { @include mono; color: $ink; }
 .itemWho { grid-column: 1 / -1; font-size: 11px; color: var(--c-explore-ink); }
-.qrBtn {
-  @include reset-button;
-  @include focus-ring;
-  flex: none;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 800;
-  border-radius: 8px;
-  background: var(--c-explore);
-  color: #fff;
-}
-.noQr { flex: none; font-size: 10px; color: $muted; max-width: 48px; text-align: center; }
 .item {
   @include reset-button;
   @include focus-ring;

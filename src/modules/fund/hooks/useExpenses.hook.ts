@@ -1,7 +1,7 @@
 'use client';
 
 import { useTripState } from '@/core/hooks/useTripState.hook';
-import { addExpense, deleteExpense, type AddExpenseInput } from '@/core/store/trip.actions';
+import { addExpense, deleteExpense, editExpenseParticipants, type AddExpenseInput } from '@/core/store/trip.actions';
 import { useIsLeader } from '@/modules/member/hooks/useIsLeader.hook';
 import { indexMembers } from '@/modules/member/utils/role.utils';
 
@@ -16,10 +16,12 @@ export function useExpenses() {
     membersById: indexMembers([...members, ...removedMembers]),
     members,
     memberCount: members.length,
+    memberIds: members.map((m) => m.id),
     meId: currentMemberId,
     isLeader,
     fundBalance: fund.balance,
     add: (input: AddExpenseInput) => addExpense(input),
     remove: (id: string) => deleteExpense(id),
+    editParticipants: (id: string, memberIds: string[]) => editExpenseParticipants(id, memberIds),
   };
 }

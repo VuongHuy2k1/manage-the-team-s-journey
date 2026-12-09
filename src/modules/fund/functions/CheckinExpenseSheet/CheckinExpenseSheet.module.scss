@@ -31,19 +31,6 @@
 .payerText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; b { font-size: 15px; } }
 .caption { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: $muted; text-transform: uppercase; letter-spacing: 0.04em; }
 .phone { font-size: 13px; color: var(--c-explore-ink); text-decoration: none; }
-.qrThumb {
-  @include reset-button;
-  @include focus-ring;
-  flex: none;
-  width: 60px;
-  height: 60px;
-  padding: 3px;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid $line;
-  img { width: 100%; height: 100%; object-fit: contain; }
-}
-.noQr { flex: none; font-size: 11px; color: $muted; }
 
 .h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 800; }
 .people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid $line; border-radius: $radius-md; overflow: hidden; }

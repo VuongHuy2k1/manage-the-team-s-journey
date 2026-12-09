@@ -300,7 +300,7 @@ export interface ConfirmCompletionInput {
   explorePaidBy?: string;
   exploreHeadcount?: number;
   exploreMembers?: string[];
-  /** advance: một người đại diện trả · self: ai nấy tự trả phần mình */
+  /** advance: một người trả hộ (quỹ ghi có cho họ) · self: ai nấy tự trả phần mình */
   explorePayMode?: 'advance' | 'self';
   /** Mốc chung: những người có tham gia (không có = cả nhóm) */
   participants?: string[];
@@ -414,11 +414,14 @@ export interface AddExpenseInput {
   note?: string;
   /** Chi cho khoản dự tính nào */
   plannedId?: string;
+  /** Ai chịu khoản này. Không có / cả nhóm = chia đều cả nhóm */
+  participants?: string[];
 }
 
 export function addExpense(input: AddExpenseInput) {
   return update((s) => {
     if (!isLeader(s) || input.amount <= 0 || !input.title.trim()) return s;
+    const picked = pickParticipants(s, input.participants);
     const expense = {
       id: createId('exp'),
       title: input.title.trim(),
@@ -429,6 +432,7 @@ export function addExpense(input: AddExpenseInput) {
       at: nowISO(),
       by: s.currentMemberId,
       plannedId: input.plannedId || undefined,
+      ...(picked ? { participants: picked } : {}),
     };
     const planned = (s.fund.planned ?? []).map((p) => (p.id === input.plannedId ? { ...p, expenseId: expense.id } : p));
     const fund = { ...s.fund, planned, expenses: [expense, ...(s.fund.expenses ?? [])] };
@@ -436,6 +440,47 @@ export function addExpense(input: AddExpenseInput) {
       ...s,
       fund: input.payMethod === 'fund' ? moveFund(s, fund, -input.amount, 'expense', `Chi ngoài lịch: ${expense.title}`) : fund,
     };
+  });
+}
+
+/* ---------- Chốt hoá đơn qua quỹ ---------- */
+
+/** Nhóm trưởng ghi một thành viên đã nộp thêm vào quỹ (amount > 0) hoặc đã rút tiền thừa (amount < 0) */
+export function recordSettlement(memberId: string, amount: number) {
+  return update((s) => {
+    const value = Math.round(amount);
+    if (!isLeader(s) || value === 0) return s;
+    const name = s.members.find((m) => m.id === memberId)?.name ?? 'Thành viên';
+    const settlement = { id: createId('stl'), memberId, amount: value, at: nowISO(), by: s.currentMemberId };
+    const fund = { ...s.fund, settlements: [settlement, ...(s.fund.settlements ?? [])] };
+    return { ...s, fund: moveFund(s, fund, value, 'settle', value > 0 ? `${name} nộp thêm vào quỹ` : `${name} rút tiền thừa`) };
+  });
+}
+
+export function deleteSettlement(settlementId: string) {
+  return update((s) => {
+    const settlement = (s.fund.settlements ?? []).find((x) => x.id === settlementId);
+    if (!isLeader(s) || !settlement) return s;
+    const name = s.members.find((m) => m.id === settlement.memberId)?.name ?? 'Thành viên';
+    const fund = { ...s.fund, settlements: (s.fund.settlements ?? []).filter((x) => x.id !== settlementId) };
+    return { ...s, fund: moveFund(s, fund, -settlement.amount, 'settle-undo', `Huỷ ghi ${settlement.amount > 0 ? 'nộp' : 'rút'}: ${name}`) };
+  });
+}
+
+/** Nhóm trưởng sửa lại ai chịu khoản chi ngoài lịch đã lưu */
+export function editExpenseParticipants(expenseId: string, memberIds: string[]) {
+  return update((s) => {
+    if (!isLeader(s)) return s;
+    const active = new Set(s.members.map((m) => m.id));
+    if (![...new Set(memberIds)].some((id) => active.has(id))) return s;
+    const picked = pickParticipants(s, memberIds);
+    const expenses = (s.fund.expenses ?? []).map((e) => {
+      if (e.id !== expenseId) return e;
+      // Đủ cả nhóm thì bỏ trường đi để người mới vào nhóm sau vẫn được tính như cũ
+      const { participants: _old, ...rest } = e;
+      return picked ? { ...rest, participants: picked } : rest;
+    });
+    return { ...s, fund: { ...s.fund, expenses } };
   });
 }
 
@@ -578,14 +623,6 @@ export function setRoundPaid(roundId: string, memberId: string, paid: boolean) {
   });
 }
 
-/** Lưu / xoá mã QR nhận tiền của một người (nhóm trưởng thao tác) */
-export function setPayerQr(memberId: string, dataUrl: string | null) {
-  return update((s) => {
-    if (!isLeader(s)) return s;
-    const { [memberId]: _old, ...rest } = s.fund.payerQrs ?? {};
-    return { ...s, fund: { ...s.fund, payerQrs: dataUrl ? { ...rest, [memberId]: dataUrl } : rest } };
-  });
-}
 
 export function setMomo(info: Partial<MomoInfo>) {
   return update((s) => (isLeader(s) ? { ...s, fund: { ...s.fund, momo: { ...s.fund.momo, ...info } } } : s));
@@ -665,6 +702,7 @@ export function resetTripData(options: ResetOptions) {
         balanceUpdatedAt: at,
         balanceUpdatedBy: s.currentMemberId,
         contributions: {},
+        settlements: [],
         rounds: getRounds(fund).map((r) => ({ ...r, payments: {} })),
       };
     }

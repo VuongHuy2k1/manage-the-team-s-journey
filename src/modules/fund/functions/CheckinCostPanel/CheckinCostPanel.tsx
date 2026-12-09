@@ -7,27 +7,17 @@ import { Avatar, DiffTag, Icon, MoneyText, cx, formatK } from '@/modules/ui-core
 import { useCheckinCosts, type CheckinDay, type CheckinPayer, type CheckinRow } from '../../hooks/useCheckinCosts.hook';
 import { useCheckinPlan } from '../../hooks/useCheckinPlan.hook';
 import { CheckinExpenseSheet } from '../CheckinExpenseSheet/CheckinExpenseSheet';
-import { QrViewer } from '../QrViewer/QrViewer';
 import styles from './CheckinCostPanel.module.scss';
 import type { CheckinCostPanelProps } from './CheckinCostPanel.type';
-
-interface QrTarget {
-  name: string;
-  phone?: string;
-  src: string;
-  amount: number;
-  note: string;
-}
 
 const names = (list: { name: string }[]) => list.map((m) => shortName(m.name)).join(', ');
 
 /**
- * Chi phí nhóm khám phá, tính mỗi người, chỉ để tham khảo (không tính vào quỹ).
+ * Chi phí nhóm khám phá, tính mỗi người, chỉ cho người có đi; người trả hộ được quỹ ghi có.
  * Dự trù: ai cũng xem đủ. Thực tế: nhóm trưởng xem hết, thành viên chỉ xem khoản mình có đi.
  */
 export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
   const c = useCheckinCosts();
-  const [qr, setQr] = useState<QrTarget | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const detail = c.rowOf(detailId);
   const plan = useCheckinPlan(c.meId);
@@ -40,15 +30,10 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
   const extra = sum(picked);
   const total: [number, number] = [c.main[0] + extra[0], c.main[1] + extra[1]];
   const allPicked = picked.length === choosable.length;
-  const openRowQr = (r: CheckinRow) => {
-    const src = c.qrOf(r.payer?.id);
-    if (!r.payer || !src) return;
-    setQr({ name: r.payer.name, phone: r.payer.phone, src, amount: r.actual ?? 0, note: `KHAMPHA ${fillText(r.block.title, c.memberCount)}`.slice(0, 40) });
-  };
   const actualView = view === 'actual';
   const t = (title: string) => fillText(title, c.memberCount);
 
-  /** Một người trả trước + các khoản gom lại */
+  /** Một người trả hộ + các khoản gom lại */
   const payerCard = (p: CheckinPayer, mode: 'pay' | 'receive' | 'leader') => {
     const name = p.member?.name ?? 'Ai đó';
     return (
@@ -56,22 +41,10 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
         <div className={styles.payerHead}>
           <Avatar name={name} color={p.member?.color ?? '#A3AEC7'} src={p.member?.avatar} size={36} />
           <span className={styles.text}>
-            <span className={styles.title}>{mode === 'pay' ? `Chuyển cho ${name}` : mode === 'receive' ? 'Bạn cần nhận lại' : name}</span>
-            <span className={styles.meta}>{p.items.length} khoản{mode === 'leader' ? ' · cần nhận lại' : ''}</span>
+            <span className={styles.title}>{mode === 'pay' ? `${name} trả hộ bạn` : mode === 'receive' ? 'Bạn trả hộ nhóm' : name}</span>
+            <span className={styles.meta}>{p.items.length} khoản · {mode === 'pay' ? 'trừ vào số dư quỹ của bạn' : 'quỹ ghi có, rút lại khi chốt'}</span>
           </span>
           <b className={styles.owed}>{formatK(p.owed)}</b>
-          {mode === 'pay' &&
-            (p.qr ? (
-              <button
-                type="button"
-                className={styles.qrBtn}
-                onClick={() => setQr({ name, phone: p.member?.phone, src: p.qr as string, amount: p.owed, note: `KHAMPHA ${p.items.length} khoan` })}
-              >
-                QR
-              </button>
-            ) : (
-              <span className={styles.noQr}>Chưa có QR</span>
-            ))}
         </div>
         <ul className={styles.items}>
           {p.items.map((i) => (
@@ -170,7 +143,7 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
       <p className={styles.notice}>
         <Icon name="info" size={16} />
         <span>
-          <b>Chỉ để tham khảo cho người đi khám phá.</b> Mỗi khoản do một người trả trước, người đi cùng chuyển lại; không tính vào quỹ chung.
+          <b>Chỉ tính cho người có đi khám phá.</b> Ai trả hộ thì quỹ ghi có cho người đó, người đi cùng bị trừ phần mình trong hoá đơn; không ai phải chuyển cho ai.
         </span>
       </p>
 
@@ -181,7 +154,7 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
             <span className={styles.big}>{rangeText(extra)}</span>
             <div className={styles.split}>
               <div><span>Lịch chính (quỹ)</span><b>{rangeText(c.main)}</b></div>
-              <div><span>+ Khám phá (tự trả)</span><b>{rangeText(extra)}</b></div>
+              <div><span>+ Khám phá (người đi chịu)</span><b>{rangeText(extra)}</b></div>
               <div><span>Tổng / người</span><b className={styles.accent}>{rangeText(total)}</b></div>
             </div>
           </section>
@@ -212,29 +185,29 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
           </section>
 
           {!c.isLeader && c.myDebts.length > 0 && (
-            <section className={styles.day} aria-label="Bạn cần chuyển">
+            <section className={styles.day} aria-label="Người khác trả hộ bạn">
               <div className={styles.dayHead}>
-                <h2 className={styles.dayTitle}>Bạn cần chuyển</h2>
-                <span className={styles.daySum}>gom theo người trả</span>
+                <h2 className={styles.dayTitle}>Người khác trả hộ bạn</h2>
+                <span className={styles.daySum}>tính qua quỹ</span>
               </div>
               <ul className={styles.list}>{c.myDebts.map((p) => payerCard(p, 'pay'))}</ul>
             </section>
           )}
 
           {!c.isLeader && c.myCredits.length > 0 && (
-            <section className={styles.day} aria-label="Bạn đã trả trước">
+            <section className={styles.day} aria-label="Bạn trả hộ nhóm">
               <div className={styles.dayHead}>
-                <h2 className={styles.dayTitle}>Bạn đã trả trước</h2>
+                <h2 className={styles.dayTitle}>Bạn trả hộ nhóm</h2>
               </div>
               <ul className={styles.list}>{c.myCredits.map((p) => payerCard(p, 'receive'))}</ul>
             </section>
           )}
 
           {c.isLeader && c.payers.length > 0 && (
-            <section className={styles.day} aria-label="Ai đã trả trước">
+            <section className={styles.day} aria-label="Ai trả hộ">
               <div className={styles.dayHead}>
-                <h2 className={styles.dayTitle}>Ai đã trả trước</h2>
-                <span className={styles.daySum}>ai cần chuyển lại</span>
+                <h2 className={styles.dayTitle}>Ai trả hộ</h2>
+                <span className={styles.daySum}>quỹ ghi có</span>
               </div>
               <ul className={styles.list}>{c.payers.map((p) => payerCard(p, 'leader'))}</ul>
             </section>
@@ -255,18 +228,7 @@ export function CheckinCostPanel({ view }: CheckinCostPanelProps) {
         memberCount={c.memberCount}
         meId={c.meId}
         recordedBy={c.nameOf(detail?.completion?.confirmedBy)}
-        qr={c.qrOf(detail?.payer?.id)}
         onClose={() => setDetailId(null)}
-        onOpenQr={(r) => { setDetailId(null); openRowQr(r); }}
-      />
-      <QrViewer
-        open={Boolean(qr)}
-        onClose={() => setQr(null)}
-        momo={{ accountName: qr?.name ?? '', phone: qr?.phone ?? '', note: qr?.note ?? '', qrDataUrl: qr?.src ?? null }}
-        target={qr?.amount ?? 0}
-        brand="Chuyển lại khoản khám phá"
-        amountLabel="Bạn chuyển"
-        fileName="qr-checkin.png"
       />
     </>
   );

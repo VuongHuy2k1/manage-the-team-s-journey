@@ -2,7 +2,7 @@ import { Avatar, MoneyText } from '@/modules/ui-core';
 import styles from './PayerRow.module.scss';
 import type { PayerRowProps } from './PayerRow.type';
 
-/** Một người đã ứng trước tiền cho nhóm */
+/** Một người đã trả hộ cả nhóm */
 export function PayerRow({ name, color, avatar, total, count }: PayerRowProps) {
   return (
     <div className={styles.row}>

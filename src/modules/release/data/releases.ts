@@ -15,6 +15,17 @@ export interface ReleaseNote {
  */
 export const RELEASES: ReleaseNote[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-09',
+    title: 'Chốt mọi thứ qua quỹ nhóm',
+    items: [
+      { icon: 'coin', title: 'Quỹ là tài khoản chung', text: 'Chỉ nộp thêm hoặc rút tiền thừa.' },
+      { icon: 'users', title: 'Ai chịu khoản chi?', text: 'Chọn khi thêm, sửa bằng bút chì.' },
+      { icon: 'list', title: 'Hoá đơn = số dư quỹ', text: 'Không còn chuyển cho từng người.' },
+      { icon: 'check', title: 'Nhóm trưởng ghi nộp / rút', text: 'Trong hoá đơn từng người.' },
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-07',
     title: 'Sửa tiền & người tham gia',
